@@ -1,4 +1,4 @@
-/* 넘버블록 수와 양 덧셈 게임 전용 스타일 (3D 입체 1000 큐브 & 10000 기둥 visual) */
+/* 넘버블록 수와 양 덧셈 게임 전용 스타일 (블록 숫자 라벨, 1,000-블록 2중 테두리, 좌우 스크롤 제거 & 자동 줌아웃) */
 :root {
     --bg-game: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
     --font-heading: 'Jua', 'Gaegu', cursive, sans-serif;
@@ -12,8 +12,8 @@
     --block-10000-bg: #00d2d3;
     --block-10000-border: #01a3a4;
     --block-1000-bg: #ff6b6b;
-    --block-1000-border: #ee5253;
-    --block-100-bg: #48dbfb;
+    --block-1000-border: #ee5253; /* 1,000 묶음 외곽 테두리 전용 강렬한 레디시 코랄 */
+    --block-100-bg: #48dbfb;     /* 100-판 본연의 밝은 하늘색 */
     --block-100-border: #0abde3;
     --block-10-bg: #ff9ff3;
     --block-10-border: #f368e0;
@@ -32,7 +32,7 @@ body {
     background: var(--bg-game);
     min-height: 100vh;
     color: #2d3436;
-    overflow-x: hidden;
+    overflow-x: hidden; /* 💡 좌우 스크롤바 완벽 제거 */
     position: relative;
     user-select: none;
 }
@@ -46,6 +46,7 @@ body {
     height: 100%;
     pointer-events: none;
     z-index: 0;
+    overflow: hidden;
 }
 .bubble {
     position: absolute;
@@ -71,6 +72,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    overflow-x: hidden; /* 좌우 스크롤 제거 */
 }
 
 /* 헤더 & 자릿수 셀렉터 */
@@ -166,7 +168,7 @@ body {
     margin-left: 140px;
     margin-bottom: 0.3rem;
     padding: 0 0.3rem;
-    overflow-x: auto;
+    overflow: hidden; /* 스크롤 제거 */
 }
 
 .partition-label {
@@ -201,7 +203,15 @@ body {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    overflow: hidden; /* 스크롤 제거 */
+    transition: transform 0.3s ease, zoom 0.3s ease;
 }
+
+/* 💡 자릿수별 자동 줌아웃 (Scale Down / Auto Zoom) - 스크롤 없이 한 화면 맞춤 */
+.digits-scale-4 { zoom: 0.92; }
+.digits-scale-5 { zoom: 0.84; }
+.digits-scale-6 { zoom: 0.74; }
+.digits-scale-7 { zoom: 0.65; }
 
 /* 수식 행 */
 .num-row {
@@ -212,7 +222,7 @@ body {
     padding: 0.8rem 1rem;
     border-radius: 24px;
     border: 2px solid #e9ecef;
-    overflow-x: auto;
+    overflow: hidden; /* 스크롤 제거 */
 }
 
 .num-display-badge {
@@ -240,6 +250,7 @@ body {
     width: 100%;
     min-height: 115px;
     align-items: center;
+    overflow: hidden; /* 스크롤 제거 */
 }
 
 .digit-column {
@@ -248,13 +259,12 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.3rem;
+    padding: 0.2rem;
     margin: 0 2px;
     border-right: 2px dashed rgba(0, 0, 0, 0.1);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.4);
     position: relative;
-    overflow: visible;
 }
 
 .digit-column:last-child {
@@ -298,15 +308,15 @@ body {
 .ten-frame-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     align-items: center;
 }
 
 .block-row {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     background: rgba(0, 0, 0, 0.03);
-    padding: 4px 7px;
+    padding: 3px 5px;
     border-radius: 10px;
     position: relative;
     align-items: center;
@@ -319,11 +329,11 @@ body {
 .block-row.full-five::after {
     content: '5';
     position: absolute;
-    right: -16px;
+    right: -15px;
     top: 50%;
     transform: translateY(-50%);
     font-family: var(--font-heading);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: #576574;
     font-weight: bold;
 }
@@ -342,10 +352,25 @@ body {
     animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+/* 💡 모든 블록에 명확히 표기되는 숫자 라벨 태그 배지 */
+.block-num-label {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    font-family: var(--font-heading);
+    z-index: 15;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
 /* 1-블록 (1x1 큐브) */
 .block-1 {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     background: var(--block-1-bg);
     border: 2px solid var(--block-1-border);
     border-radius: 6px;
@@ -353,7 +378,7 @@ body {
 
 /* 10-블록 (1x10 기둥) */
 .block-10 {
-    width: 20px;
+    width: 22px;
     height: 55px;
     background: var(--block-10-bg);
     border: 2px solid var(--block-10-border);
@@ -370,7 +395,7 @@ body {
     border-radius: 1px;
 }
 
-/* 100-블록 (10x10 판) */
+/* 100-블록 (10x10 판: 하늘색) */
 .block-100 {
     width: 52px;
     height: 52px;
@@ -385,44 +410,49 @@ body {
 }
 
 .block-100-grid-cell {
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.45);
     border-radius: 1px;
 }
 
 /* ---------------------------------------------------- */
-/* 💡 1,000-블록: 100-판 10개가 뒤로 겹쳐진 3D 입체 큐브! */
+/* 💡 1,000-블록: 내부 100-판(하늘색) + 10개 묶음 테두리(붉은색) 2중 구분! */
 /* ---------------------------------------------------- */
 .cube-3d-1000 {
-    width: 68px;
-    height: 68px;
-    background: transparent;
-    box-shadow: none;
+    width: 62px;
+    height: 62px;
+    background: rgba(238, 82, 83, 0.15); /* 1,000 묶음 은은한 붉은 바탕 */
+    border: 3px solid var(--block-1000-border); /* 💡 1,000 10개 묶음 전용 붉은색 강렬한 테두리! */
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(238, 82, 83, 0.3);
     position: relative;
-    margin: 5px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .cube-layers-stack {
     position: relative;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
 }
 
 .cube-layer {
     position: absolute;
     top: 0;
     left: 0;
-    width: 48px;
-    height: 48px;
-    background: #ff7675;
-    border: 1.5px solid #d63031;
+    width: 44px;
+    height: 44px;
+    background: var(--block-100-bg); /* 💡 내부 10개 층은 100-판 본연의 하늘색! */
+    border: 1px solid var(--block-100-border);
     border-radius: 6px;
     box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
     transition: transform 0.2s;
 }
 
 .cube-layer.front-layer {
-    background: var(--block-1000-bg);
-    border: 2px solid var(--block-1000-border);
+    background: var(--block-100-bg);
+    border: 2px solid var(--block-100-border);
     display: grid;
     grid-template-columns: repeat(10, 1fr);
     grid-template-rows: repeat(10, 1fr);
@@ -432,24 +462,11 @@ body {
     z-index: 10;
 }
 
-.cube-tag {
-    position: absolute;
-    bottom: 2px;
-    right: 4px;
-    font-size: 0.75rem;
-    font-weight: bold;
-    color: #ffffff;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
-    font-family: var(--font-heading);
-    z-index: 11;
-    pointer-events: none;
-}
-
 /* ---------------------------------------------------- */
-/* 💡 10,000-블록: 1,000 입체 큐브 10개가 묶인 10,000 입체 바 */
+/* 💡 10,000-블록: 1,000 큐브 10개 묶음 기둥 */
 /* ---------------------------------------------------- */
 .block-10000-bar {
-    width: 72px;
+    width: 68px;
     height: 52px;
     background: var(--block-10000-bg);
     border: 2.5px solid var(--block-10000-border);
@@ -478,10 +495,10 @@ body {
     box-shadow: inset -1px -1px 0 rgba(0,0,0,0.2);
 }
 
-/* 100만 및 10만 블록 입체 표현 */
+/* 100만 및 10만 블록 */
 .block-100000-stack {
-    width: 55px;
-    height: 55px;
+    width: 52px;
+    height: 52px;
     background: var(--block-100000-bg);
     border: 3px solid var(--block-100000-border);
     border-radius: 10px;
@@ -489,8 +506,8 @@ body {
 }
 
 .block-1000000-stack {
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
     background: var(--block-1000000-bg);
     border: 3px solid var(--block-1000000-border);
     border-radius: 12px;
@@ -611,7 +628,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow-x: auto;
+    overflow: hidden; /* 스크롤 제거 */
 }
 
 .preview-hint {
@@ -743,7 +760,7 @@ body {
     .partition-header { margin-left: 0; font-size: 0.85rem; }
     .num-row { flex-direction: column; align-items: stretch; }
     .num-display-badge { width: 100%; height: 50px; font-size: 1.8rem; }
-    .partition-columns-wrapper { flex-direction: row; overflow-x: auto; }
+    .partition-columns-wrapper { flex-direction: row; overflow: hidden; }
     .digit-column { min-height: 80px; padding: 0.2rem; }
     .answer-box-display { min-width: 120px; height: 60px; font-size: 2.1rem; }
     .btn-submit { font-size: 1.2rem; padding: 0.6rem 1.1rem; }
