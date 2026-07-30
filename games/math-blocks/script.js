@@ -1,9 +1,9 @@
 /**
  * 넘버블록 수와 양 덧셈 게임 코어 로직
- * - 백만(1,000,000) 단위 자릿수 확장 (1자리 ~ 7자리 선택)
- * - 모든 자릿수(1, 10, 100, 1,000~1,000,000) 블록에 5개 단위 묶음(Ten-Frame) 통일 적용
- * - 세퍼레이터 콤마(,) 포함 포맷팅 지원
- * - 마우스 온스크린 패드 + 키보드 동시 지원 & 불꽃놀이 파티클
+ * - 1,000-블록: 100-판 10개가 뒤로 겹쳐진 3D 입체 큐브(Isometric 1000 Cube)
+ * - 10,000-블록: 1,000-큐브 10개가 묶인 10,000 입체 바
+ * - 백만(1,000,000) 단위 자릿수 확장 (1자리 ~ 7자리)
+ * - 모든 자릿수 5개 단위 묶음 (Ten-Frame) 통일 적용
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -54,7 +54,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     function renderPartitionHeader() {
         partitionHeader.innerHTML = '';
-        // 선택된 자릿수에 따라 상위 자릿수 필터링
         const activeSpecs = DIGIT_SPECS.slice(DIGIT_SPECS.length - currentDigits);
         activeSpecs.forEach(spec => {
             const labelEl = document.createElement('div');
@@ -97,40 +96,80 @@ document.addEventListener('DOMContentLoaded', () => {
         return frameContainer;
     }
 
-    // 단일 블록 엘리먼트 팩토리
+    // 3D 입체 블록 팩토리 함수 (1,000: 100-판 10개 쌓임 3D 큐브, 10,000: 1,000-큐브 10개 묶음)
     function createSingleBlockElement(unitValue) {
         const block = document.createElement('div');
         block.className = `block-base block-${unitValue}`;
 
-        if (unitValue === 100) {
-            // 100-판 (10x10)
-            for (let c = 0; c < 100; c++) {
-                const cell = document.createElement('div');
-                cell.className = 'block-100-grid-cell';
-                block.appendChild(cell);
-            }
-            block.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+        if (unitValue === 1) {
+            // 1-큐브 (낱개)
+            block.innerHTML = '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
         } else if (unitValue === 10) {
-            // 10-기둥
+            // 10-기둥 (1x10)
             for (let s = 0; s < 10; s++) {
                 const seg = document.createElement('div');
                 seg.className = 'block-10-segment';
                 block.appendChild(seg);
             }
             block.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
-        } else if (unitValue === 1) {
-            // 1-큐브
-            block.innerHTML = '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
-        } else {
-            // 고자릿수 (1,000, 10,000, 100,000, 1,000,000)
-            let shortText = '';
-            if (unitValue >= 1000000) shortText = '1M';
-            else if (unitValue >= 100000) shortText = '10만';
-            else if (unitValue >= 10000) shortText = '1만';
-            else if (unitValue >= 1000) shortText = '1천';
+        } else if (unitValue === 100) {
+            // 100-판 (10x10 격자)
+            for (let c = 0; c < 100; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'block-100-grid-cell';
+                block.appendChild(cell);
+            }
+            block.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+        } else if (unitValue === 1000) {
+            // 💡 1,000-블록: 100-판 10개가 뒤로 겹겹이 쌓인 3D 입체 큐브!
+            block.className += ' cube-3d-1000';
+            const layersContainer = document.createElement('div');
+            layersContainer.className = 'cube-layers-stack';
 
-            block.textContent = shortText;
-            block.title = unitValue.toLocaleString();
+            // 10개의 100-판 레이어를 뒤에서부터 쌓음 (z-index 오프셋)
+            for (let l = 0; l < 10; l++) {
+                const layer = document.createElement('div');
+                layer.className = `cube-layer layer-${l}`;
+                layer.style.transform = `translate(${l * 2.2}px, ${-l * 2.2}px)`;
+
+                // 맨 앞 표면 레이어(9번째)에는 10x10 격자와 눈동자 표정 적용
+                if (l === 9) {
+                    layer.classList.add('front-layer');
+                    for (let c = 0; c < 100; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'block-100-grid-cell';
+                        layer.appendChild(cell);
+                    }
+                    layer.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+                    layer.innerHTML += '<span class="cube-tag">1,000</span>';
+                }
+                layersContainer.appendChild(layer);
+            }
+            block.appendChild(layersContainer);
+        } else if (unitValue === 10000) {
+            // 💡 10,000-블록: 1,000 입체 큐브 10개가 묶여 형성된 10,000 입체 기둥/묶음!
+            block.className += ' block-10000-bar';
+            const barContainer = document.createElement('div');
+            barContainer.className = 'mini-1000-bar';
+
+            for (let k = 0; k < 10; k++) {
+                const mini1000 = document.createElement('div');
+                mini1000.className = 'mini-1000-cube';
+                barContainer.appendChild(mini1000);
+            }
+            block.appendChild(barContainer);
+            block.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+            block.innerHTML += '<span class="cube-tag">1만</span>';
+        } else if (unitValue === 100000) {
+            // 100,000-블록 (10만)
+            block.className += ' block-100000-stack';
+            block.innerHTML = '<span class="cube-tag">10만</span>';
+            block.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+        } else if (unitValue === 1000000) {
+            // 1,000,000-블록 (백만)
+            block.className += ' block-1000000-stack';
+            block.innerHTML = '<span class="cube-tag">100만👑</span>';
+            block.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
         }
 
         return block;
