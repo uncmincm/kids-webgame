@@ -1,16 +1,8 @@
-/* 신나는 포물선 대포 놀이 전용 스타일 (3D 넘버블록 수량 및 화면 전체 폭 호환) */
+/* 신나는 포물선 대포 놀이 전용 스타일 (순수 물리 포물선 및 궤적 학습용) */
 :root {
     --bg-game: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
     --font-heading: 'Jua', 'Gaegu', cursive, sans-serif;
     --font-body: 'Gaegu', 'Jua', cursive, sans-serif;
-    
-    /* 3D 넘버블록 전용 컬러 */
-    --block-100-bg: #48dbfb;
-    --block-100-border: #0abde3;
-    --block-10-bg: #ff9ff3;
-    --block-10-border: #f368e0;
-    --block-1-bg: #feca57;
-    --block-1-border: #ff9f43;
 }
 
 * {
@@ -146,7 +138,7 @@ body {
     transform: translateY(-2px);
 }
 
-/* 메인 플레이 공간 */
+/* 플레이 공간 */
 .game-main-area {
     background: rgba(255, 255, 255, 0.88);
     border-radius: 32px;
@@ -159,11 +151,11 @@ body {
     width: 100%;
 }
 
-/* 캔버스 포장구 */
+/* 캔버스 래퍼 */
 .canvas-wrapper {
     position: relative;
     width: 100%;
-    height: 400px;
+    height: 430px;
     background: #e0f7fa;
     border-radius: 20px;
     border: 3px solid #b2ebf2;
@@ -176,184 +168,45 @@ body {
     display: block;
 }
 
-/* 결과 정보창 & 블록 렌더링 */
+/* 결과 표시보드 */
 .result-board {
     background: #fff9e6;
-    padding: 1.2rem;
+    padding: 1rem;
     border-radius: 24px;
     border: 3px dashed #feca57;
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    justify-content: center;
+    align-items: center;
 }
 
 .result-metrics {
     display: flex;
     justify-content: center;
+    width: 100%;
 }
 
 .metric-box {
     background: #ffffff;
     border: 3px solid #ff9f43;
     border-radius: 18px;
-    padding: 0.6rem 2rem;
+    padding: 0.5rem 3rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    min-width: 200px;
 }
 
 .metric-label {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     color: #576574;
     font-weight: bold;
 }
 
 .metric-value {
     font-family: var(--font-heading);
-    font-size: 2.8rem;
+    font-size: 3rem;
     color: #ff9f43;
-}
-
-/* 거리 큐브 렌더링 영역 */
-.distance-blocks-container {
-    background: rgba(255, 255, 255, 0.7);
-    padding: 0.8rem;
-    border-radius: 16px;
-    border: 1px solid #ffeaa7;
-    min-height: 140px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-}
-
-.preview-hint {
-    color: #8395a7;
-    font-size: 1.2rem;
-    text-align: center;
-    width: 100%;
-}
-
-/* 공통 5개 묶음 Ten-Frame 2행 레이아웃 */
-.ten-frame-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    align-items: center;
-}
-
-.block-row {
-    display: flex;
-    gap: 6px;
-    background: rgba(0, 0, 0, 0.03);
-    padding: 4px 6px;
-    border-radius: 10px;
-    position: relative;
-    align-items: center;
-}
-
-.block-row.full-five { border: 2px dashed rgba(0, 0, 0, 0.15); }
-.block-row.full-five::after {
-    content: '5';
-    position: absolute;
-    right: -16px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-family: var(--font-heading);
-    font-size: 0.9rem;
-    color: #576574;
-    font-weight: bold;
-}
-
-/* 기본 블록 공통 */
-.block-base {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-heading);
-    font-weight: bold;
-    color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.block-num-label {
-    position: absolute;
-    bottom: 3px;
-    right: 4px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    color: #ffffff;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
-    font-family: var(--font-heading);
-    z-index: 15;
-    pointer-events: none;
-    white-space: nowrap;
-}
-
-/* 1:10 비례 큐브 및 기둥 */
-.block-1 {
-    width: 24px;
-    height: 24px;
-    background: var(--block-1-bg);
-    border: 2px solid var(--block-1-border);
-    border-radius: 6px;
-}
-
-.block-10 {
-    width: 24px;
-    height: 240px;
-    background: var(--block-10-bg);
-    border: 2px solid var(--block-10-border);
-    border-radius: 6px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 2px;
-}
-
-.block-10-segment {
-    height: 20px;
-    background: rgba(255, 255, 255, 0.35);
-    border-radius: 2px;
-    border-bottom: 1px dashed rgba(0,0,0,0.1);
-}
-
-.block-eyes {
-    position: absolute;
-    top: 45%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    gap: 4px;
-    pointer-events: none;
-    z-index: 12;
-}
-
-.eye {
-    width: 6px;
-    height: 6px;
-    background: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.eye::after {
-    content: '';
-    width: 3px;
-    height: 3px;
-    background: #000;
-    border-radius: 50%;
-}
-
-@keyframes popIn {
-    0% { transform: scale(0); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
 }
 
 /* 피드백 배너 */
@@ -385,7 +238,7 @@ body {
     100% { transform: scale(1); }
 }
 
-/* 조작판 영역 */
+/* 조작 영역 */
 .controls-area {
     margin-top: 1rem;
     display: flex;
@@ -427,7 +280,7 @@ body {
     color: #ff9f43;
 }
 
-/* 슬라이더 바 */
+/* 슬라이더 */
 .slider-bar {
     -webkit-appearance: none;
     appearance: none;
@@ -452,10 +305,7 @@ body {
 
 .slider-ang::-webkit-slider-thumb { background: #4caf50; }
 .slider-pow::-webkit-slider-thumb { background: #ff9f43; }
-
-.slider-bar::-webkit-slider-thumb:hover {
-    transform: scale(1.2);
-}
+.slider-bar::-webkit-slider-thumb:hover { transform: scale(1.2); }
 
 /* 발사 버튼 */
 .btn-fire {
@@ -484,7 +334,7 @@ body {
     font-weight: bold;
 }
 
-/* 불꽃놀이 캔버스 */
+/* 불꽃 캔버스 */
 #fireworks-canvas {
     position: fixed;
     top: 0;
@@ -495,9 +345,9 @@ body {
     z-index: 99;
 }
 
-/* 모바일 반응형 */
+/* 반응형 */
 @media (max-width: 600px) {
     .control-panel-grid { grid-template-columns: 1fr; }
     .btn-fire { min-height: 60px; font-size: 1.5rem; }
-    .canvas-wrapper { height: 300px; }
+    .canvas-wrapper { height: 320px; }
 }

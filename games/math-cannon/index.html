@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>신나는 포물선 대포 놀이 - 4~5세 수학 웹 게임</title>
-    <meta name="description" content="발사 각도와 힘을 재미있게 조절하여 대포를 발사하고, 날아간 거리와 넘버블록스 블록을 보며 포물선과 수량을 공부해요.">
+    <meta name="description" content="발사 각도와 힘을 재미있게 조절하여 대포를 발사하고, 날아간 거리와 포물선 궤적을 공부하는 어린이 과학 놀이입니다.">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,16 +43,13 @@
                 <canvas id="cannon-canvas"></canvas>
             </div>
 
-            <!-- 결과 정보창 & 거리 블록 렌더링 영역 -->
+            <!-- 결과 정보창 (넘버블록 수량 블록 제거) -->
             <section class="result-board" id="result-board">
                 <div class="result-metrics">
                     <div class="metric-box">
-                        <span class="metric-label">날아간 거리 (양)</span>
+                        <span class="metric-label">날아간 거리</span>
                         <span class="metric-value" id="flight-distance">0</span>
                     </div>
-                </div>
-                <div class="distance-blocks-container" id="distance-blocks-container" aria-label="날아간 거리 수량 블록 시각화">
-                    <p class="preview-hint">대포를 발사하면 거리가 10묶음 기둥과 1개 블록으로 나타나요!</p>
                 </div>
             </section>
 

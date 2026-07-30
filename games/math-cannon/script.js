@@ -2,7 +2,7 @@
  * 신나는 포물선 대포 놀이 코어 로직
  * - Canvas 2D 기반 포물선 물리 운동 시각화
  * - 각도/힘 조절에 따른 실시간 점선 예측 가이드
- * - 대포알 착지 지점 거리의 3D 넘버블록 (10-기둥, 1-큐브) 실시간 렌더링
+ * - 대포알 착지 지점 거리의 순수 수치 갱신 (넘버블록스 3D 렌더링 배제)
  * - 자유 모드 & 과녁 맞추기 모드 지원 및 불꽃놀이 파티클
  */
 
@@ -21,8 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 대포 위치
     const cannonX = 60;
-    const cannonY = 330;
-    const groundY = 340;
+    const cannonY = 360;
+    const groundY = 370;
 
     // 대포알 물리 정보
     let ball = { x: 0, y: 0, vx: 0, vy: 0, active: false };
@@ -41,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const valPower = document.getElementById('val-power');
     const btnFire = document.getElementById('btn-fire');
     const flightDistanceText = document.getElementById('flight-distance');
-    const distanceBlocksContainer = document.getElementById('distance-blocks-container');
     const feedbackBanner = document.getElementById('feedback-banner');
     
     const modeFree = document.getElementById('mode-free');
@@ -68,86 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     resizeFwCanvas();
     window.addEventListener('resize', resizeFwCanvas);
-
-    // ==========================================
-    // 0. 넘버블록 3D 유닛 팩토리 (통합 이식)
-    // ==========================================
-    function createSingleBlockElement(unitValue) {
-        const block = document.createElement('div');
-        block.className = `block-base block-${unitValue}`;
-
-        if (unitValue === 1) {
-            block.innerHTML = `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
-                <span class="block-num-label">1</span>
-            `;
-        } else if (unitValue === 10) {
-            for (let s = 0; s < 10; s++) {
-                const seg = document.createElement('div');
-                seg.className = 'block-10-segment';
-                block.appendChild(seg);
-            }
-            block.innerHTML += `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
-                <span class="block-num-label">10</span>
-            `;
-        }
-        return block;
-    }
-
-    function create5GroupedBlocks(count, unitValue) {
-        const frameContainer = document.createElement('div');
-        frameContainer.className = 'ten-frame-wrapper';
-        if (count <= 0) return frameContainer;
-
-        const firstRowCount = Math.min(count, 5);
-        const secondRowCount = count > 5 ? count - 5 : 0;
-
-        const row1 = document.createElement('div');
-        row1.className = firstRowCount === 5 ? 'block-row full-five' : 'block-row';
-        for (let i = 0; i < firstRowCount; i++) {
-            row1.appendChild(createSingleBlockElement(unitValue));
-        }
-        frameContainer.appendChild(row1);
-
-        if (secondRowCount > 0) {
-            const row2 = document.createElement('div');
-            row2.className = 'block-row';
-            for (let i = 0; i < secondRowCount; i++) {
-                row2.appendChild(createSingleBlockElement(unitValue));
-            }
-            frameContainer.appendChild(row2);
-        }
-
-        return frameContainer;
-    }
-
-    // 착지 거리 블록 렌더링
-    function renderDistanceBlocks(distVal) {
-        distanceBlocksContainer.innerHTML = '';
-        if (distVal <= 0) {
-            distanceBlocksContainer.innerHTML = '<p class="preview-hint">대포를 발사하면 거리가 10묶음 기둥과 1개 블록으로 나타나요!</p>';
-            return;
-        }
-
-        const blocksWrapper = document.createElement('div');
-        blocksWrapper.className = 'merged-blocks-wrapper';
-        blocksWrapper.style.display = 'flex';
-        blocksWrapper.style.alignItems = 'center';
-        blocksWrapper.style.gap = '10px';
-
-        let rem = distVal;
-        const units = [10, 1];
-        units.forEach(uVal => {
-            const uCount = Math.floor(rem / uVal);
-            rem %= uVal;
-            if (uCount > 0) {
-                blocksWrapper.appendChild(create5GroupedBlocks(uCount, uVal));
-            }
-        });
-
-        distanceBlocksContainer.appendChild(blocksWrapper);
-    }
 
     // ==========================================
     // 1. Canvas 그리기 함수들
@@ -224,7 +143,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function drawCannon() {
         ctx.save();
         ctx.translate(cannonX, cannonY);
-        // 각도만큼 회전 (라디안 변환, 2D는 y축이 아래이므로 음수로 회전)
         const rad = -angle * Math.PI / 180;
         ctx.rotate(rad);
 
@@ -255,31 +173,18 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fill();
     }
 
-    // 대포알 그리기 (넘버블록스 1 캐릭터 형상)
+    // 대포알 그리기 (기본 원형 포탄으로 깔끔하게 렌더링)
     function drawBall() {
         ctx.save();
         ctx.translate(ball.x, ball.y);
-        ctx.fillStyle = '#feca57'; // 1-블록 본연의 주황/노란색
-        ctx.strokeStyle = '#ff9f43';
+        ctx.fillStyle = '#2d3436';
+        ctx.strokeStyle = '#000000';
         ctx.lineWidth = 2.5;
         
         ctx.beginPath();
-        ctx.roundRect(-12, -12, 24, 24, 5);
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-
-        // 얼굴 눈
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-4, -2, 3, 0, Math.PI * 2);
-        ctx.arc(4, -2, 3, 0, Math.PI * 2);
-        ctx.fill();
-        
-        ctx.fillStyle = '#000000';
-        ctx.beginPath();
-        ctx.arc(-4, -2, 1.5, 0, Math.PI * 2);
-        ctx.arc(4, -2, 1.5, 0, Math.PI * 2);
-        ctx.fill();
 
         ctx.restore();
     }
@@ -289,10 +194,10 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.save();
         ctx.translate(target.x, target.y);
 
-        // 3중 과녁 링
+        // 과녁 링
         ctx.fillStyle = '#ff4757';
         ctx.beginPath();
-        ctx.arc(0, 0, target.radius, Math.PI, 0); // 반원 형태로 바닥에 걸쳐지게 함
+        ctx.arc(0, 0, target.radius, Math.PI, 0);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
@@ -308,24 +213,22 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
     }
 
-    // 바닥 자(Ruler) 눈금 그리기 (10단위 블록 연동)
+    // 바닥 자 눈금 그리기 (1 단위 = 10px 스케일)
     function drawRuler() {
         ctx.fillStyle = '#2f3542';
         ctx.font = 'bold 12px "Jua"';
         ctx.textAlign = 'center';
 
-        const pixelInterval = 10; // 1 단위 = 10px 스케일
+        const pixelInterval = 10;
 
-        // x좌표 60(대포 원점) = 거리 0
+        // x좌표 60 = 거리 0
         for (let x = 60; x < canvas.width; x += pixelInterval * 10) {
             const distLabel = (x - 60) / pixelInterval;
             
-            // 10단위 큰 눈금
             ctx.fillStyle = '#2f3542';
             ctx.fillRect(x, groundY, 3, 12);
             ctx.fillText(distLabel, x, groundY + 26);
 
-            // 미니 눈금
             for (let sub = 1; sub < 10; sub++) {
                 const subX = x + sub * pixelInterval;
                 if (subX < canvas.width) {
@@ -336,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 발사 전 궤적 가이드 점선 렌더링
+    // 발사 전 예측 가이드 궤적
     function drawGuidePath() {
         const rad = angle * Math.PI / 180;
         const initSpeed = power * scaleFactor;
@@ -377,7 +280,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btnFire.disabled = true;
         window.cannonAudio.playShootSound();
 
-        // 발사 초기화
         const rad = angle * Math.PI / 180;
         const initSpeed = power * scaleFactor;
 
@@ -397,14 +299,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function animateBall() {
         if (!ball.active) return;
 
-        // 위치 변화
         ball.x += ball.vx * timeStep;
         ball.vy += gravity * timeStep;
         ball.y += ball.vy * timeStep;
 
         flightPath.push({ x: ball.x, y: ball.y });
 
-        // 땅이나 화면 밖 충돌 검사
         if (ball.y >= groundY) {
             ball.y = groundY;
             ball.active = false;
@@ -413,25 +313,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
             window.cannonAudio.playLandSound();
 
-            // 날아간 거리 계산 (1 단위 = 10px)
             const finalDist = Math.max(0, Math.round((ball.x - 60) / 10));
             distance = finalDist;
             flightDistanceText.textContent = distance;
 
-            // 거리 3D 넘버블록 렌더링
-            renderDistanceBlocks(distance);
-
-            // 타겟 적중 판단 (과녁 모드인 경우)
             if (currentMode === 'target') {
                 const targetDiff = Math.abs(ball.x - target.x);
                 if (targetDiff <= target.radius) {
-                    // 적중 성공 (Hit!)
                     window.cannonAudio.playHitSuccessFanfare();
                     feedbackBanner.className = 'feedback-banner success';
                     feedbackBanner.textContent = `🎯 명중! 과녁을 정확히 맞췄어요! 참 잘했어요! 🎉`;
                     triggerFireworks();
-                    
-                    // 새 과녁 자동 무작위 생성
                     setTimeout(spawnTarget, 2200);
                 } else {
                     feedbackBanner.className = 'feedback-banner';
@@ -450,7 +342,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 과녁 리스폰
     function spawnTarget() {
         const minX = 220;
         const maxX = canvas.width - 50;
@@ -480,7 +371,6 @@ document.addEventListener('DOMContentLoaded', () => {
         fireCannon();
     });
 
-    // 모드 셀렉터
     modeFree.addEventListener('click', () => {
         currentMode = 'free';
         modeFree.classList.add('active');
@@ -499,7 +389,6 @@ document.addEventListener('DOMContentLoaded', () => {
         spawnTarget();
     });
 
-    // 스페이스바/Enter 키 바인딩
     document.addEventListener('keydown', (e) => {
         if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
@@ -508,7 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================
-    // 4. 불꽃놀이 파티클 이펙트 (Canvas)
+    // 4. 불꽃놀이 파티클 이펙트
     // ==========================================
     let particles = [];
 
@@ -562,6 +451,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 초기 화면
     drawScene();
 });
