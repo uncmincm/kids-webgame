@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>넘버블록 수&양 덧셈 놀이 - 4~5세 수학 웹 게임</title>
-    <meta name="description" content="넘버블록스 스타일 100만 단위 자릿수 블록과 함께 수와 양을 동시에 배우는 재미있는 덧셈 게임입니다.">
+    <meta name="description" content="숫자와 3D 큐브 블록의 개수를 보면서 1자리 수부터 백만 단위의 수와 양 개념을 아주 쉽고 완벽하게 깨우치는 어린이 수학 게임입니다.">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- 배경 아이템 -->
+    <!-- 배경 데코 풍선 및 별 -->
     <div class="bg-decor">
         <div class="bubble b1">⭐</div>
         <div class="bubble b2">🎈</div>
@@ -22,89 +22,90 @@
     </div>
 
     <div class="game-container">
-        <!-- 상단 네비게이션 & 자릿수 난이도 선택 + 토글 체크박스 + 문제 직접 만들기 버튼 -->
+        <!-- 상단 헤더 & 자릿수 셀렉터 및 직접 만들기 -->
         <header class="game-header">
             <div class="header-left">
                 <a href="../../index.html" class="btn-home" id="btn-home" aria-label="메인 홈으로 이동">🏠 홈으로</a>
                 <h1 class="game-title">🔢 넘버블록 수&양 덧셈 놀이</h1>
-                <button class="btn-custom-open" id="btn-custom-open">✏️ 문제 직접 만들기</button>
+                <button class="btn-custom-open" id="btn-custom-open">✏️ 직접 문제 만들기</button>
             </div>
             
             <div class="header-right-controls">
-                <!-- 💡 자릿수별 정렬 토글 체크박스 -->
+                <!-- 자릿수별 정렬 토글 체크박스 -->
                 <label class="toggle-align-label" for="chk-partition-align">
                     <input type="checkbox" id="chk-partition-align" checked>
                     <span class="toggle-custom-box"></span>
                     <span class="toggle-text">☑️ 자릿수별 정렬하기</span>
                 </label>
 
-                <!-- 자릿수 난이도 선택 버튼 (1자리~7자리 백만까지) -->
-                <div class="digit-selector" id="digit-selector" role="region" aria-label="자릿수 선택">
-                    <span class="selector-label">자릿수:</span>
-                    <button class="digit-btn active" data-digits="1" id="digit-btn-1">1자리</button>
-                    <button class="digit-btn" data-digits="2" id="digit-btn-2">2자리</button>
-                    <button class="digit-btn" data-digits="3" id="digit-btn-3">3자리(백)</button>
-                    <button class="digit-btn" data-digits="4" id="digit-btn-4">4자리(천)</button>
-                    <button class="digit-btn" data-digits="5" id="digit-btn-5">5자리(만)</button>
-                    <button class="digit-btn" data-digits="6" id="digit-btn-6">6자리(십만)</button>
-                    <button class="digit-btn" data-digits="7" id="digit-btn-7">7자리(백만)</button>
+                <div class="digit-selector" id="digit-selector" aria-label="자릿수 선택 필터">
+                    <span class="selector-label">난이도:</span>
+                    <button class="digit-btn active" data-digits="1" id="digit-1">1자리</button>
+                    <button class="digit-btn" data-digits="2" id="digit-2">2자리</button>
+                    <button class="digit-btn" data-digits="3" id="digit-3">3자리</button>
+                    <button class="digit-btn" data-digits="4" id="digit-4">4자리</button>
+                    <button class="digit-btn" data-digits="5" id="digit-5">5자리</button>
+                    <button class="digit-btn" data-digits="6" id="digit-6">6자리</button>
+                    <button class="digit-btn" data-digits="7" id="digit-7">백만👑</button>
                 </div>
             </div>
         </header>
 
-        <!-- 동적 자릿수 칸막이 헤더 (백만 | 십만 | 만 | 천 | 백 | 십 | 일) -->
-        <div class="partition-header" id="partition-header">
-            <!-- 스크립트에서 동적 생성 -->
+        <!-- 자릿수 고정 칸막이 구분 라벨 헤더 -->
+        <div class="partition-header" id="partition-header" aria-label="자릿수별 열 구분선">
+            <!-- 자릿수 선택에 따라 동적 칸막이 텍스트(일, 십, 백, 천...) 렌더링 -->
         </div>
 
-        <!-- 게임 메인 보드 -->
+        <!-- 수학 메인 연산 보드 -->
         <main class="math-board partition-mode" id="math-board">
-            <!-- 수식 및 블록 시각화 카드 1 -->
-            <section class="num-row" id="row-num1">
-                <div class="num-display-badge" id="num1-text">14</div>
-                <div class="partition-columns-wrapper" id="num1-blocks-box" aria-label="첫번째 수 블록 시각화">
-                    <!-- 스크립트에서 동적 생성 -->
+            <!-- 수 1 행 (Number 1 Row) -->
+            <section class="num-row" id="num-row-1" aria-label="첫 번째 더하는 수">
+                <div class="num-display-badge" id="num1-text">0</div>
+                <div class="partition-columns-wrapper" id="num1-blocks-box">
+                    <!-- 수량 3D 블록 동적 렌더링 -->
                 </div>
             </section>
 
-            <!-- 덧셈 연산자 -->
+            <!-- 더하기 기호 행 -->
             <div class="operator-row">
                 <span class="op-icon">+</span>
             </div>
 
-            <!-- 수식 및 블록 시각화 카드 2 -->
-            <section class="num-row" id="row-num2">
-                <div class="num-display-badge" id="num2-text">31</div>
-                <div class="partition-columns-wrapper" id="num2-blocks-box" aria-label="두번째 수 블록 시각화">
-                    <!-- 스크립트에서 동적 생성 -->
+            <!-- 수 2 행 (Number 2 Row) -->
+            <section class="num-row" id="num-row-2" aria-label="두 번째 더하는 수">
+                <div class="num-display-badge" id="num2-text">0</div>
+                <div class="partition-columns-wrapper" id="num2-blocks-box">
+                    <!-- 수량 3D 블록 동적 렌더링 -->
                 </div>
             </section>
 
             <hr class="calc-divider">
 
-            <!-- 정답 제출 및 결합 시각화 영역 -->
+            <!-- 정답 결과 입력창 및 프리뷰 영역 -->
             <section class="answer-section">
                 <div class="answer-input-group">
                     <span class="equal-icon">=</span>
-                    <div class="answer-box-display" id="user-answer-display" tabIndex="0" aria-label="정답 입력창">
+                    <div class="answer-box-display" id="user-answer-display" tabIndex="0" aria-label="정답 입력 영역">
                         <span class="placeholder">?</span>
                     </div>
+                    <!-- 💡 힌트 보기 버튼 신규 탑재 -->
+                    <button class="btn-hint" id="btn-hint" aria-label="정답 힌트 보기">💡 힌트 보기</button>
                     <button class="btn-submit" id="btn-submit" aria-label="정답 확인">확인! 🚀</button>
                 </div>
 
-                <!-- 실시간 입력한 숫자에 맞춰 합체되어 보이는 블록 힌트 공간 -->
-                <div class="merged-blocks-preview" id="user-answer-blocks-box" aria-label="입력된 정답 블록 시각화">
-                    <p class="preview-hint" id="preview-hint">정답 숫자를 입력하거나 누르면 블록이 합쳐져요!</p>
+                <!-- 정답 합체 시각 프리뷰 영역 -->
+                <div class="merged-blocks-preview" id="user-answer-blocks-box" aria-label="정답 3D 수량 시각화 프리뷰">
+                    <p class="preview-hint" id="preview-hint">정답 숫자를 입력하거나 힌트를 누르면 블록이 합쳐져요!</p>
                 </div>
             </section>
 
-            <!-- 칭찬 & 피드백 메시지 박스 -->
+            <!-- 칭찬 메시지 배너 -->
             <div class="feedback-banner" id="feedback-banner" aria-live="polite">
-                <!-- 정답/힌트 메시지 -->
+                <!-- 칭찬 피드백 글귀 -->
             </div>
         </main>
 
-        <!-- 컨트롤러: 온스크린 키패드 & 안내 -->
+        <!-- 키패드 조작 컨트롤러 -->
         <footer class="controls-area">
             <div class="keypad-grid" id="onscreen-keypad">
                 <button class="key-btn" data-val="1">1</button>
@@ -123,40 +124,40 @@
             
             <div class="control-guides">
                 <span class="guide-item">🖱️ 마우스로 숫자를 누르거나</span>
-                <span class="guide-item">⌨️ 키보드 숫자키(0~9) & Enter 키로 정답을 입력하세요!</span>
+                <span class="guide-item">⌨️ 키보드 숫자키(0~9), Backspace, Enter 키로 편리하게 조작하세요!</span>
             </div>
         </footer>
     </div>
 
-    <!-- ✏️ 덧셈 문제 직접 만들기 팝업 모달 -->
+    <!-- ✏️ 커스텀 문제 만들기 모달 팝업 -->
     <div class="modal-overlay hidden" id="custom-modal">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>✏️ 직접 덧셈 문제 만들기</h2>
+                <h2>✏️ 직접 문제 만들기</h2>
                 <button class="btn-modal-close" id="btn-modal-close">✖</button>
             </div>
             <div class="modal-body">
-                <p class="modal-guide">원하는 두 숫자를 적어서 나만의 문제를 만들어보세요!</p>
+                <p class="modal-guide">더하고 싶은 두 개의 숫자를 칸에 자유롭게 적어보세요!</p>
                 <div class="custom-input-row">
                     <div class="input-group">
-                        <label for="custom-input-a">첫 번째 숫자 (A)</label>
-                        <input type="number" id="custom-input-a" placeholder="예: 125" min="1" max="4999999">
+                        <label for="custom-input-a">첫 번째 수 (A)</label>
+                        <input type="number" id="custom-input-a" placeholder="예: 25" min="1" max="4999999">
                     </div>
                     <span class="custom-plus">+</span>
                     <div class="input-group">
-                        <label for="custom-input-b">두 번째 숫자 (B)</label>
-                        <input type="number" id="custom-input-b" placeholder="예: 310" min="1" max="4999999">
+                        <label for="custom-input-b">두 번째 수 (B)</label>
+                        <input type="number" id="custom-input-b" placeholder="예: 17" min="1" max="4999999">
                     </div>
                 </div>
                 <div class="modal-error" id="modal-error-msg"></div>
             </div>
             <div class="modal-footer">
-                <button class="btn-create-problem" id="btn-create-problem">문제 완성! 🚀</button>
+                <button class="btn-create-problem" id="btn-create-problem">문제 만들기! 🚀</button>
             </div>
         </div>
     </div>
 
-    <!-- 불꽃놀이 이펙트 Canvas -->
+    <!-- 폭죽 효과 캔버스 -->
     <canvas id="fireworks-canvas"></canvas>
 
     <script src="audio.js"></script>

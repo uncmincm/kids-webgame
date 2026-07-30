@@ -19,10 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const timeStep = 0.85; // 물리 애니메이션 속도 조절
     const scaleFactor = 0.22; // 속도 스케일러
 
-    // 대포 위치
-    const cannonX = 60;
-    const cannonY = 360;
-    const groundY = 370;
+    // 💡 대포/바닥 고정 기준선 (천고 580px 대확장에 맞춰 하단 배치)
+    let cannonX = 60;
+    let cannonY = 510;
+    let groundY = 520;
 
     // 대포알 물리 정보
     let ball = { x: 0, y: 0, vx: 0, vy: 0, active: false };
@@ -55,6 +55,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const rect = canvas.parentNode.getBoundingClientRect();
         canvas.width = rect.width;
         canvas.height = rect.height;
+
+        // 💡 캔버스 세로 크기가 작은 기기(모바일 등)에 맞춰 동적으로 Y축 하강 조절
+        if (canvas.height < 500) {
+            cannonY = canvas.height - 40;
+            groundY = canvas.height - 30;
+        } else {
+            cannonY = 510;
+            groundY = 520;
+        }
+        target.y = groundY;
+
         drawScene();
     }
     initCanvasSize();
@@ -173,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fill();
     }
 
-    // 대포알 그리기 (기본 원형 포탄으로 깔끔하게 렌더링)
+    // 대포알 그리기
     function drawBall() {
         ctx.save();
         ctx.translate(ball.x, ball.y);
@@ -213,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
     }
 
-    // 바닥 자 눈금 그리기 (1 단위 = 10px 스케일)
+    // 바닥 자 눈금 그리기
     function drawRuler() {
         ctx.fillStyle = '#2f3542';
         ctx.font = 'bold 12px "Jua"';
@@ -239,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 발사 전 예측 가이드 궤적
+    // 예측 가이드
     function drawGuidePath() {
         const rad = angle * Math.PI / 180;
         const initSpeed = power * scaleFactor;

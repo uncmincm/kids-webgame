@@ -1,17 +1,16 @@
 /**
  * 넘버블록 수와 양 덧셈 게임 코어 로직
- * - 자릿수별 정렬 토글 기능 (isPartitionAligned 토글에 따른 파티션 vs 자유 연속 렌더링 완벽 분기!)
+ * - [💡 힌트 보기]: 클릭 시 A + B의 모든 수량이 결합하여 최종 결과값의 3D 블록묶음 형태로 렌더링
+ * - 자릿수별 정렬 토글 기능 (isPartitionAligned 토글에 따른 파티션 vs 자유 연속 렌더링 분기)
+ * - 캐릭터 눈(eyes) 전체 배제 완료
+ * - 1,000-블록: 앞면 격자 무늬(바둑판)를 완전히 배제하여 깨끗한 단색 flat 면으로 렌더링
  * - 화면 전체 100% Full-Width 시원시원한 줌 스케일링
- * - 직접 문제 만들기 (Custom Problem Maker) 모달 및 수식 생성 지원
- * - 1,000-블록: 100-판과 100% 동일한 하늘색 Face Color(#48dbfb) + 세워진 빨간 테두리(#ff4757) 3D 큐브
- * - 10,000-블록: 속 빨간테두리 하늘색 1,000 상자 10개가 모인 10,000 입체 묶음
- * - 수학적 1:10:100 비례 체계 및 숫자 라벨 각인
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     // 상태 관리 변수
     let currentDigits = 1; // 1~7 (1자리 ~ 7자리: 백만)
-    let isPartitionAligned = true; // 자릿수별 정렬 토글 상태 (기본 true)
+    let isPartitionAligned = true; // 자릿수별 정렬 토글 상태
     let num1 = 0;
     let num2 = 0;
     let correctAnswer = 0;
@@ -31,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const userAnswerDisplay = document.getElementById('user-answer-display');
     const userAnswerBlocksBox = document.getElementById('user-answer-blocks-box');
     const btnSubmit = document.getElementById('btn-submit');
+    const btnHint = document.getElementById('btn-hint'); // 💡 힌트 버튼 참조
     const feedbackBanner = document.getElementById('feedback-banner');
     const keypad = document.getElementById('onscreen-keypad');
     const canvas = document.getElementById('fireworks-canvas');
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
             partitionHeader.appendChild(labelEl);
         });
 
-        // 자릿수별 Auto-Shrink 스케일 지정 (digits-scale-1 ~ digits-scale-7)
+        // 자릿수별 Auto-Shrink 스케일 지정
         mathBoard.className = `math-board digits-scale-${currentDigits}`;
         partitionHeader.className = `partition-header digits-scale-${currentDigits}`;
 
@@ -105,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const firstRowCount = Math.min(count, 5);
         const secondRowCount = count > 5 ? count - 5 : 0;
 
-        // 1~5개 줄 (First Row)
         const row1 = document.createElement('div');
         row1.className = firstRowCount === 5 ? 'block-row full-five' : 'block-row';
         for (let i = 0; i < firstRowCount; i++) {
@@ -113,7 +112,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         frameContainer.appendChild(row1);
 
-        // 6~9개 줄 (Second Row)
         if (secondRowCount > 0) {
             const row2 = document.createElement('div');
             row2.className = 'block-row';
@@ -126,41 +124,38 @@ document.addEventListener('DOMContentLoaded', () => {
         return frameContainer;
     }
 
-    // 단일 블록 엘리먼트 팩토리
+    // 단일 블록 엘리먼트 팩토리 (눈 제거 완료 및 1,000 앞면 단색화 완수)
     function createSingleBlockElement(unitValue) {
         const block = document.createElement('div');
         block.className = `block-base block-${unitValue}`;
 
         if (unitValue === 1) {
-            // 1-큐브
+            // 1-큐브 (눈 제거)
             block.innerHTML = `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">1</span>
             `;
         } else if (unitValue === 10) {
-            // 10-기둥
+            // 10-기둥 (눈 제거)
             for (let s = 0; s < 10; s++) {
                 const seg = document.createElement('div');
                 seg.className = 'block-10-segment';
                 block.appendChild(seg);
             }
             block.innerHTML += `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">10</span>
             `;
         } else if (unitValue === 100) {
-            // 100-판
+            // 100-판 (눈 제거)
             for (let c = 0; c < 100; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'block-100-grid-cell';
                 block.appendChild(cell);
             }
             block.innerHTML += `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">100</span>
             `;
         } else if (unitValue === 1000) {
-            // 1,000-블록
+            // 1,000-블록 (눈 제거 및 앞면 격자무늬 루프 제거 완료)
             block.className += ' cube-3d-1000';
             const layersContainer = document.createElement('div');
             layersContainer.className = 'cube-layers-stack';
@@ -172,12 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (l === 9) {
                     layer.classList.add('front-layer');
-                    for (let c = 0; c < 100; c++) {
-                        const cell = document.createElement('div');
-                        cell.className = 'block-100-grid-cell';
-                        layer.appendChild(cell);
-                    }
-                    layer.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+                    // 앞면은 바둑판 격자 없이 깔끔하게 단색으로만 표기
                     layer.innerHTML += '<span class="block-num-label">1,000</span>';
                 }
                 layersContainer.appendChild(layer);
@@ -196,19 +186,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             block.appendChild(barContainer);
             block.innerHTML += `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">1만</span>
             `;
         } else if (unitValue === 100000) {
             block.className += ' block-100000-stack';
             block.innerHTML = `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">10만</span>
             `;
         } else if (unitValue === 1000000) {
             block.className += ' block-1000000-stack';
             block.innerHTML = `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">100만👑</span>
             `;
         }
@@ -216,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return block;
     }
 
-    // 💡 메인 블록 렌더링 함수 (isPartitionAligned 토글 상태에 따른 완벽한 분기)
+    // 메인 블록 렌더링 함수
     function renderNumberBlocks(container, number) {
         container.innerHTML = '';
         
@@ -224,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let rem = number;
 
         if (isPartitionAligned) {
-            // 💡 [자릿수 정렬 켜짐]: 백만 | 십만 | 만 | 천 | 백 | 십 | 일 칸막이에 맞추어 정렬
+            // [자릿수 정렬 켜짐]
             activeSpecs.forEach(spec => {
                 const colEl = document.createElement('div');
                 colEl.className = `digit-column ${spec.class}`;
@@ -242,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.appendChild(colEl);
             });
         } else {
-            // 💡 [자릿수 정렬 꺼짐]: 자릿수 칸막이를 완전히 제거하고 모든 블록을 수평으로 나란히 렌더링!
+            // [자릿수 정렬 꺼짐]
             const unpartitionedWrapper = document.createElement('div');
             unpartitionedWrapper.className = 'unpartitioned-container';
 
@@ -298,7 +285,6 @@ document.addEventListener('DOMContentLoaded', () => {
         correctAnswer = num1 + num2;
         renderPartitionHeader();
 
-        // UI 갱신 (콤마 포맷팅)
         num1Text.textContent = num1.toLocaleString();
         num2Text.textContent = num2.toLocaleString();
 
@@ -306,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderNumberBlocks(num2BlocksBox, num2);
     }
 
-    // 커스텀 문제 출제 함수
+    // 커스텀 문제 출제
     function setCustomProblem(valA, valB) {
         num1 = valA;
         num2 = valB;
@@ -334,11 +320,11 @@ document.addEventListener('DOMContentLoaded', () => {
         generateProblem();
     }
 
-    // 사용자 입력값에 따른 UI & 실시간 블록 합체 시각화 갱신
+    // 사용자 입력값에 따른 UI 갱신
     function updateUserAnswerUI() {
         if (userInput.length === 0) {
             userAnswerDisplay.innerHTML = '<span class="placeholder">?</span>';
-            userAnswerBlocksBox.innerHTML = '<p class="preview-hint">정답 숫자를 입력하거나 누르면 블록이 합쳐져요!</p>';
+            userAnswerBlocksBox.innerHTML = '<p class="preview-hint">정답 숫자를 입력하거나 힌트를 누르면 블록이 합쳐져요!</p>';
         } else {
             const valNum = parseInt(userInput, 10);
             if (!isNaN(valNum)) {
@@ -402,11 +388,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. 이벤트 리스너 등록 & 토글 / 모달 연동
     // ==========================================
 
-    // 💡 자릿수별 정렬 토글 체크박스 변경 이벤트
+    // 자릿수별 정렬 토글 체크박스 변경
     chkPartitionAlign.addEventListener('change', (e) => {
         isPartitionAligned = e.target.checked;
         window.kidsAudio.playClickSound();
-        generateProblem(); // 자릿수 토글 상태 반영하여 즉시 재생성!
+        generateProblem();
+    });
+
+    // 💡 덧셈 힌트 보기 버튼 이벤트 연동 (두 블록이 정답 수량 형태로 합체 렌더링)
+    btnHint.addEventListener('click', () => {
+        if (isProcessing) return;
+        window.kidsAudio.playClickSound();
+        
+        // 정답만큼의 합쳐진 수량 블록 시각화 노출
+        renderNumberBlocks(userAnswerBlocksBox, correctAnswer);
+        userAnswerBlocksBox.innerHTML = `
+            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                <p class="preview-hint" style="color: #ff9f43; font-weight: bold;">💡 힌트: 아래의 블록묶음들을 하나씩 세어 정답을 알아내보세요!</p>
+                ${userAnswerBlocksBox.innerHTML}
+            </div>
+        `;
     });
 
     // 커스텀 모달 열기/닫기
@@ -423,7 +424,6 @@ document.addEventListener('DOMContentLoaded', () => {
         customModal.classList.add('hidden');
     });
 
-    // 커스텀 문제 생성 확인 버튼
     btnCreateProblem.addEventListener('click', () => {
         const valA = parseInt(customInputA.value, 10);
         const valB = parseInt(customInputB.value, 10);
@@ -445,7 +445,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setCustomProblem(valA, valB);
     });
 
-    // 자릿수 변경 버튼 클릭
     digitBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
             digitBtns.forEach(b => b.classList.remove('active'));
@@ -457,7 +456,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 온스크린 키패드 클릭
     keypad.addEventListener('click', (e) => {
         const btn = e.target.closest('.key-btn');
         if (!btn) return;
@@ -465,12 +463,10 @@ document.addEventListener('DOMContentLoaded', () => {
         handleInputKey(val);
     });
 
-    // 확인 버튼 클릭
     btnSubmit.addEventListener('click', () => {
         checkAnswer();
     });
 
-    // 키보드 조작 지원 (마우스 + 키보드 완벽 통합)
     document.addEventListener('keydown', (e) => {
         if (!customModal.classList.contains('hidden')) return;
 
@@ -487,7 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================
-    // 5. 불꽃놀이 파티클 이펙트 (Canvas)
+    // 5. 불꽃놀이 파티클 이펙트
     // ==========================================
     let particles = [];
 
@@ -541,6 +537,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 초기 문제 실행
+    // 초기 실행
     generateProblem();
 });

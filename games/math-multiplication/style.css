@@ -357,7 +357,7 @@ body {
     white-space: nowrap;
 }
 
-/* 💡 수학적 1:10:100 정확 비례 3D 블록 시스템 (덧셈과 100% 동일) */
+/* 수학적 1:10:100 정확 비례 3D 블록 시스템 */
 .block-1 {
     width: 24px;
     height: 24px;
@@ -438,11 +438,6 @@ body {
 .cube-layer.front-layer {
     background: #48dbfb !important;
     border: 3px solid #ff4757 !important;
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    grid-template-rows: repeat(10, 1fr);
-    gap: 1px;
-    padding: 3px;
     box-shadow: 0 6px 15px rgba(255, 71, 87, 0.6);
     z-index: 10;
 }
@@ -475,34 +470,6 @@ body {
     border: 2.5px solid #ff4757 !important;
     border-radius: 6px;
     box-shadow: inset -1px -1px 0 rgba(0,0,0,0.15), 0 3px 6px rgba(255, 71, 87, 0.3);
-}
-
-.block-eyes {
-    position: absolute;
-    top: 45%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    gap: 4px;
-    pointer-events: none;
-    z-index: 12;
-}
-
-.eye {
-    width: 6px;
-    height: 6px;
-    background: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.eye::after {
-    content: '';
-    width: 3px;
-    height: 3px;
-    background: #000;
-    border-radius: 50%;
 }
 
 @keyframes popIn {
@@ -649,7 +616,7 @@ body {
     40%, 80% { transform: translateX(10px); }
 }
 
-/* 하단 키패드 및 컨트롤러 (450px 중앙 고정) */
+/* 하단 키패드 */
 .controls-area {
     margin-top: 1.2rem;
     display: flex;

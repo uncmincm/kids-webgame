@@ -11,7 +11,6 @@
     --block-100000-border: #40739e;
     --block-10000-bg: #00d2d3;
     --block-10000-border: #01a3a4;
-    --block-1000-bg: #ff4757;      /* 1,000 세워진 빨간 테두리 */
     --block-100-bg: #48dbfb;      /* 100-판 본연의 맑고 명확한 하늘색 Face Color */
     --block-100-border: #0abde3;
     --block-10-bg: #ff9ff3;
@@ -62,7 +61,7 @@ body {
     100% { transform: translateY(-30px) rotate(20deg); }
 }
 
-/* 💡 화면 전체 100% Full-Width 대확장 컨테이너 */
+/* 화면 전체 100% Full-Width 대확장 컨테이너 */
 .game-container {
     position: relative;
     z-index: 1;
@@ -208,7 +207,7 @@ body {
     transform: translateY(-2px);
 }
 
-/* 자릿수 고정 칸막이 헤더 라벨 (전체 폭 대응) */
+/* 자릿수 고정 칸막이 헤더 라벨 */
 .partition-header {
     display: flex;
     margin-left: 140px;
@@ -246,7 +245,7 @@ body {
 .partition-label.col-10 { color: #f368e0; border-top: 3.5px solid #f368e0; }
 .partition-label.col-1 { color: #ff9f43; border-top: 3.5px solid #ff9f43; }
 
-/* 💡 수학 메인 보드 (화면 100% 폭 대확장) */
+/* 수학 메인 보드 (화면 100% 폭 대확장) */
 .math-board {
     background: rgba(255, 255, 255, 0.85);
     border-radius: 32px;
@@ -262,7 +261,6 @@ body {
     transition: transform 0.3s ease, zoom 0.3s ease;
 }
 
-/* 💡 전체 폭 100% 확장에 따른 상향 조정한 시원시원한 줌 스케일 */
 .digits-scale-1 { zoom: 1.0; }
 .digits-scale-2 { zoom: 0.95; }
 .digits-scale-3 { zoom: 0.88; }
@@ -311,7 +309,7 @@ body {
     overflow: hidden;
 }
 
-/* 💡 자릿수 정렬 켜짐 모드 (`partition-mode`): 세로 줄맞춤 칸막이 */
+/* 자릿수 정렬 켜짐 모드 */
 .math-board.partition-mode .partition-columns-wrapper {
     justify-content: space-between;
 }
@@ -337,7 +335,7 @@ body {
     font-weight: bold;
 }
 
-/* 💡 자릿수 정렬 꺼짐 모드 (`no-partition-mode`): 칸막이 구애 없이 수평 연속 나열 */
+/* 자릿수 정렬 꺼짐 모드 */
 .math-board.no-partition-mode .partition-columns-wrapper {
     justify-content: flex-start;
     align-items: center;
@@ -518,11 +516,6 @@ body {
 .cube-layer.front-layer {
     background: #48dbfb !important;
     border: 3px solid #ff4757 !important;
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    grid-template-rows: repeat(10, 1fr);
-    gap: 1px;
-    padding: 3px;
     box-shadow: 0 6px 15px rgba(255, 71, 87, 0.6);
     z-index: 10;
 }
@@ -575,34 +568,6 @@ body {
     box-shadow: inset -7px -7px 0 rgba(0,0,0,0.25), 0 7px 0 rgba(0,0,0,0.15);
 }
 
-.block-eyes {
-    position: absolute;
-    top: 45%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    gap: 4px;
-    pointer-events: none;
-    z-index: 12;
-}
-
-.eye {
-    width: 6px;
-    height: 6px;
-    background: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.eye::after {
-    content: '';
-    width: 3px;
-    height: 3px;
-    background: #000;
-    border-radius: 50%;
-}
-
 /* 정답 섹션 & 입력 디스플레이 */
 .answer-section {
     background: #fff9e6;
@@ -653,6 +618,23 @@ body {
 }
 
 .answer-box-display .placeholder { color: #c8d6e5; }
+
+/* 💡 파스텔톤 힌트 보기 버튼 스타일 */
+.btn-hint {
+    background: #ffe66d;
+    color: #d35400;
+    border: none;
+    padding: 0.8rem 1.4rem;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    border-radius: 20px;
+    box-shadow: 0 6px 0 #f39c12;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.btn-hint:hover { background: #fff099; transform: translateY(-2px); }
+.btn-hint:active { transform: translateY(4px); box-shadow: 0 2px 0 #f39c12; }
 
 .btn-submit {
     background: #10ac84;
@@ -729,7 +711,7 @@ body {
     40%, 80% { transform: translateX(10px); }
 }
 
-/* 하단 키패드 및 컨트롤러 (손에 맞추어 450px 중앙 고정 유지) */
+/* 하단 키패드 */
 .controls-area {
     margin-top: 1rem;
     display: flex;

@@ -1,9 +1,9 @@
 /**
  * 넘버블록 수와 양 곱셈 놀이 코어 로직
- * - 덧셈 게임의 3D 넘버블록 수량 시스템(1,000 입체 큐브, 10,000 입체 묶음, 1:10:100 수학 비례) 100% 공통 통일 적용!
+ * - 3D 넘버블록 캐릭터 눈(eyes) 전체 배제 완료
+ * - 1,000-블록: 앞면 격자 무늬(바둑판)를 완전히 배제하여 깨끗한 단색 flat 면으로 렌더링
  * - 자릿수별 정렬 토글 기능 연동
  * - 자유 곱셈 및 직접 문제 만들기 (Custom Problem Maker) 지원
- * - 마우스 온스크린 패드 + 키보드 동시 지원 & 불꽃놀이 연출
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', resizeCanvas);
 
     // ==========================================
-    // 0. 단일 3D 넘버블록 엘리먼트 팩토리 (덧셈 게임과 100% 동일)
+    // 0. 단일 3D 넘버블록 엘리먼트 팩토리 (눈 제거 & 1,000 앞면 격자 제거 완수)
     // ==========================================
     function createSingleBlockElement(unitValue) {
         const block = document.createElement('div');
@@ -59,7 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (unitValue === 1) {
             block.innerHTML = `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">1</span>
             `;
         } else if (unitValue === 10) {
@@ -69,7 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 block.appendChild(seg);
             }
             block.innerHTML += `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">10</span>
             `;
         } else if (unitValue === 100) {
@@ -79,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 block.appendChild(cell);
             }
             block.innerHTML += `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">100</span>
             `;
         } else if (unitValue === 1000) {
@@ -94,12 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (l === 9) {
                     layer.classList.add('front-layer');
-                    for (let c = 0; c < 100; c++) {
-                        const cell = document.createElement('div');
-                        cell.className = 'block-100-grid-cell';
-                        layer.appendChild(cell);
-                    }
-                    layer.innerHTML += '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+                    // 앞면 바둑판 무늬 제거 완료 (단색 flat 적용)
                     layer.innerHTML += '<span class="block-num-label">1,000</span>';
                 }
                 layersContainer.appendChild(layer);
@@ -117,7 +109,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             block.appendChild(barContainer);
             block.innerHTML += `
-                <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">1만</span>
             `;
         }
@@ -153,13 +144,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return frameContainer;
     }
 
-    // ==========================================
-    // 1. A × B 반복 묶음 그룹 시각화 렌더링 (3D 블록 공통 적용)
-    // ==========================================
+    // A × B 반복 묶음 그룹 시각화 렌더링
     function renderMultiplicationGroups(a, b) {
         groupsBoard.innerHTML = '';
 
-        const renderB = Math.min(b, 50); // 최대 50묶음 이하
+        const renderB = Math.min(b, 50);
         for (let g = 0; g < renderB; g++) {
             const groupBox = document.createElement('div');
             groupBox.className = 'multi-group-box';
@@ -172,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const cubesWrapper = document.createElement('div');
             cubesWrapper.className = 'group-cubes-wrapper';
 
-            // 수치에 알맞은 3D 넘버블록 조합 생성
             let rem = a;
             const units = [10000, 1000, 100, 10, 1];
             units.forEach(uVal => {
@@ -188,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 정답 입력 시/정답 확인 시 3D 넘버블록 수량 변신 힌트 렌더링
+    // 정답 10진수 합체 힌트 렌더링
     function renderMergedResult(totalVal) {
         mergedResultPreview.innerHTML = '';
 
@@ -213,9 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
         mergedResultPreview.appendChild(mergedWrapper);
     }
 
-    // ==========================================
-    // 2. 곱셈 문제 자동 생성
-    // ==========================================
+    // 곱셈 문제 생성
     function generateProblem() {
         isProcessing = false;
         userInput = '';
@@ -225,17 +211,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!isCustomProblem) {
             if (currentMode === 'easy') {
-                numA = Math.floor(Math.random() * 5) + 1; // 1~5
-                numB = Math.floor(Math.random() * 5) + 1; // 1~5
+                numA = Math.floor(Math.random() * 5) + 1;
+                numB = Math.floor(Math.random() * 5) + 1;
             } else {
-                numA = Math.floor(Math.random() * 4) + 6; // 6~9
-                numB = Math.floor(Math.random() * 8) + 2; // 2~9
+                numA = Math.floor(Math.random() * 4) + 6;
+                numB = Math.floor(Math.random() * 8) + 2;
             }
         }
 
         correctAnswer = numA * numB;
 
-        // UI 갱신 (콤마 포맷팅)
         numAText.textContent = numA.toLocaleString();
         numBText.textContent = numB.toLocaleString();
         meaningText.textContent = `(${numA.toLocaleString()}개씩 ${numB.toLocaleString()}번 반복!)`;
@@ -243,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMultiplicationGroups(numA, numB);
     }
 
-    // 커스텀 곱셈 문제 출제 함수
+    // 커스텀 곱셈 문제 출제
     function setCustomProblem(valA, valB) {
         numA = valA;
         numB = valB;
@@ -293,7 +278,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 입력 처리 서브루틴
     function handleInputKey(val) {
         if (isProcessing) return;
 
@@ -318,15 +302,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 4. 이벤트 리스너 등록 & 토글 / 모달 연동
     // ==========================================
-
-    // 자릿수별 정렬 토글 체크박스 변경
     chkPartitionAlign.addEventListener('change', (e) => {
         isPartitionAligned = e.target.checked;
         window.kidsAudio.playClickSound();
         generateProblem();
     });
 
-    // 커스텀 모달 열기/닫기
     btnCustomOpen.addEventListener('click', () => {
         window.kidsAudio.playClickSound();
         modalErrorMsg.textContent = '';
@@ -340,7 +321,6 @@ document.addEventListener('DOMContentLoaded', () => {
         customModal.classList.add('hidden');
     });
 
-    // 커스텀 곱셈 문제 생성 확인 버튼
     btnCreateProblem.addEventListener('click', () => {
         const valA = parseInt(customInputA.value, 10);
         const valB = parseInt(customInputB.value, 10);
@@ -362,7 +342,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setCustomProblem(valA, valB);
     });
 
-    // 난이도 변경 버튼 클릭
     rangeBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
             rangeBtns.forEach(b => b.classList.remove('active'));
@@ -374,7 +353,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 온스크린 키패드 클릭
     keypad.addEventListener('click', (e) => {
         const btn = e.target.closest('.key-btn');
         if (!btn) return;
@@ -382,12 +360,10 @@ document.addEventListener('DOMContentLoaded', () => {
         handleInputKey(val);
     });
 
-    // 확인 버튼 클릭
     btnSubmit.addEventListener('click', () => {
         checkAnswer();
     });
 
-    // 키보드 조작 지원 (마우스 + 키보드 완벽 통합)
     document.addEventListener('keydown', (e) => {
         if (!customModal.classList.contains('hidden')) return;
 
@@ -404,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================
-    // 5. 불꽃놀이 파티클 이펙트 (Canvas)
+    // 5. 불꽃놀이 파티클 이펙트
     // ==========================================
     let particles = [];
 
@@ -458,6 +434,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 초기 문제 실행
     generateProblem();
 });
