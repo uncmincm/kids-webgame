@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>넘버블록 수&양 덧셈 놀이 - 4~5세 수학 웹 게임</title>
+    <meta name="description" content="넘버블록스 스타일 100-블록, 10-블록, 1-블록과 함께 수와 양을 동시에 배우는 재미있는 덧셈 게임입니다.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 배경 아이템 -->
+    <div class="bg-decor">
+        <div class="bubble b1">⭐</div>
+        <div class="bubble b2">🎈</div>
+        <div class="bubble b3">✨</div>
+    </div>
+
+    <div class="game-container">
+        <!-- 상단 네비게이션 & 옵션 -->
+        <header class="game-header">
+            <a href="../../index.html" class="btn-home" id="btn-home" aria-label="메인 홈으로 이동">🏠 홈으로</a>
+            <h1 class="game-title">🔢 넘버블록 수&양 덧셈 놀이</h1>
+            
+            <!-- 자릿수 난이도 선택 버튼 -->
+            <div class="digit-selector" id="digit-selector" role="region" aria-label="자릿수 선택">
+                <span class="selector-label">자릿수:</span>
+                <button class="digit-btn active" data-digits="1" id="digit-btn-1">1자리 (1~9)</button>
+                <button class="digit-btn" data-digits="2" id="digit-btn-2">2자리 (10~99)</button>
+                <button class="digit-btn" data-digits="3" id="digit-btn-3">3자리 (100~999)</button>
+            </div>
+        </header>
+
+        <!-- 게임 메인 보드 -->
+        <main class="math-board">
+            <!-- 수식 및 블록 시각화 카드 1 -->
+            <section class="num-row" id="row-num1">
+                <div class="num-display-badge" id="num1-text">14</div>
+                <div class="blocks-container" id="num1-blocks-box" aria-label="첫번째 수 블록 시각화">
+                    <!-- 스크립트에서 동적 생성 -->
+                </div>
+            </section>
+
+            <!-- 덧셈 연산자 -->
+            <div class="operator-row">
+                <span class="op-icon">+</span>
+            </div>
+
+            <!-- 수식 및 블록 시각화 카드 2 -->
+            <section class="num-row" id="row-num2">
+                <div class="num-display-badge" id="num2-text">31</div>
+                <div class="blocks-container" id="num2-blocks-box" aria-label="두번째 수 블록 시각화">
+                    <!-- 스크립트에서 동적 생성 -->
+                </div>
+            </section>
+
+            <hr class="calc-divider">
+
+            <!-- 정답 제출 및 결합 시각화 영역 -->
+            <section class="answer-section">
+                <div class="answer-input-group">
+                    <span class="equal-icon">=</span>
+                    <div class="answer-box-display" id="user-answer-display" tabIndex="0" aria-label="정답 입력창">
+                        <span class="placeholder">?</span>
+                    </div>
+                    <button class="btn-submit" id="btn-submit" aria-label="정답 확인">확인! 🚀</button>
+                </div>
+
+                <!-- 실시간 입력한 숫자에 맞춰 합체되어 보이는 블록 힌트 공간 -->
+                <div class="merged-blocks-preview" id="user-answer-blocks-box" aria-label="입력된 정답 블록 시각화">
+                    <p class="preview-hint" id="preview-hint">정답 숫자를 입력하거나 누르면 블록이 합쳐져요!</p>
+                </div>
+            </section>
+
+            <!-- 칭찬 & 피드백 메시지 박스 -->
+            <div class="feedback-banner" id="feedback-banner" aria-live="polite">
+                <!-- 정답/힌트 메시지 -->
+            </div>
+        </main>
+
+        <!-- 컨트롤러: 온스크린 키패드 & 안내 -->
+        <footer class="controls-area">
+            <div class="keypad-grid" id="onscreen-keypad">
+                <button class="key-btn" data-val="1">1</button>
+                <button class="key-btn" data-val="2">2</button>
+                <button class="key-btn" data-val="3">3</button>
+                <button class="key-btn" data-val="4">4</button>
+                <button class="key-btn" data-val="5">5</button>
+                <button class="key-btn" data-val="6">6</button>
+                <button class="key-btn" data-val="7">7</button>
+                <button class="key-btn" data-val="8">8</button>
+                <button class="key-btn" data-val="9">9</button>
+                <button class="key-btn key-clear" data-val="clear" id="key-clear">C (지우기)</button>
+                <button class="key-btn" data-val="0">0</button>
+                <button class="key-btn key-back" data-val="back" id="key-back">⌫ (하나지우기)</button>
+            </div>
+            
+            <div class="control-guides">
+                <span class="guide-item">🖱️ 마우스로 숫자를 누르거나</span>
+                <span class="guide-item">⌨️ 키보드 숫자키(0~9) & Enter 키로 정답을 입력하세요!</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 불꽃놀이 이펙트 Canvas -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <script src="audio.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>키즈 재미있는 수학 & 놀이 웹 게임 세상</title>
+    <meta name="description" content="4~5세 아이들을 위한 신나고 재밌는 수학 및 창의 웹 게임 세상입니다. 수와 양 개념 덧셈 게임부터 시작해보세요!">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- 배경 애니메이션 아이템 (구름, 풍선) -->
+    <div class="floating-bg">
+        <div class="cloud cloud-1">☁️</div>
+        <div class="cloud cloud-2">☁️</div>
+        <div class="cloud cloud-3">☁️</div>
+        <div class="balloon balloon-1">🎈</div>
+        <div class="balloon balloon-2">🎈</div>
+        <div class="balloon balloon-3">🎈</div>
+        <div class="star star-1">⭐</div>
+        <div class="star star-2">✨</div>
+    </div>
+
+    <header class="main-header">
+        <div class="logo-container">
+            <span class="logo-icon">🧩</span>
+            <h1>키즈 재미있는 놀이동산</h1>
+        </div>
+        <p class="subtitle">4~5세 아이들을 위한 스스로 배우는 즐거운 웹 게임!</p>
+    </header>
+
+    <main class="game-portal-container">
+        <section class="portal-intro">
+            <h2>🎮 어떤 게임을 플레이해볼까요?</h2>
+        </section>
+
+        <div class="game-grid">
+            <!-- 게임 1: 넘버블록 수와 양 덧셈 게임 -->
+            <a href="games/math-blocks/index.html" class="game-card card-math-blocks" id="game-card-math-blocks">
+                <div class="card-badge">인기 수학 게임</div>
+                <div class="card-icon-area">
+                    <span class="block-preview b100">100</span>
+                    <span class="block-preview b10">10</span>
+                    <span class="block-preview b1">1</span>
+                </div>
+                <div class="card-content">
+                    <h3>🔢 넘버블록 수&양 덧셈 놀이</h3>
+                    <p>숫자와 큐브 블록의 개수를 눈으로 보면서 쉽게 배우는 재미있는 덧셈 게임!</p>
+                    <div class="card-tags">
+                        <span class="tag">#1~3자릿수</span>
+                        <span class="tag">#마우스+키보드</span>
+                        <span class="tag">#4~5세추천</span>
+                    </div>
+                </div>
+                <div class="card-btn">게임 시작하기 🚀</div>
+            </a>
+
+            <!-- 추후 추가될 게임 예시 카드 (비활성/준비중) -->
+            <div class="game-card card-coming-soon">
+                <div class="card-badge preparing">곧 만나요!</div>
+                <div class="card-icon-area">
+                    <span class="coming-icon">🎨</span>
+                </div>
+                <div class="card-content">
+                    <h3>🎨 알록달록 모양 색칠놀이</h3>
+                    <p>동그라미, 세모, 네모 모양을 찾아서 예쁘게 색칠해보는 재미있는 그림 놀이</p>
+                    <div class="card-tags">
+                        <span class="tag">#모양인지</span>
+                        <span class="tag">#색칠공부</span>
+                    </div>
+                </div>
+                <div class="card-btn disabled">준비 중이에요 ⏳</div>
+            </div>
+
+            <!-- 추후 추가될 게임 예시 카드 2 -->
+            <div class="game-card card-coming-soon">
+                <div class="card-badge preparing">곧 만나요!</div>
+                <div class="card-icon-area">
+                    <span class="coming-icon">🦁</span>
+                </div>
+                <div class="card-content">
+                    <h3>🦁 동물 친구 퍼즐 맞추기</h3>
+                    <p>귀여운 동물 친구들의 이름을 알아보고 블록 퍼즐을 맞춰보세요!</p>
+                    <div class="card-tags">
+                        <span class="tag">#동물탐험</span>
+                        <span class="tag">#퍼즐놀이</span>
+                    </div>
+                </div>
+                <div class="card-btn disabled">준비 중이에요 ⏳</div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <p>© 2026 Kids Playland - 아이들을 위한 재미있고 유익한 공간</p>
+    </footer>
+</body>
+</html>
