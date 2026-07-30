@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>넘버블록 수&양 덧셈 놀이 - 4~5세 수학 웹 게임</title>
-    <meta name="description" content="넘버블록스 스타일 100-블록, 10-블록, 1-블록과 함께 수와 양을 동시에 배우는 재미있는 덧셈 게임입니다.">
+    <meta name="description" content="넘버블록스 스타일 100만 단위 자릿수 블록과 함께 수와 양을 동시에 배우는 재미있는 덧셈 게임입니다.">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,25 +22,29 @@
     </div>
 
     <div class="game-container">
-        <!-- 상단 네비게이션 & 옵션 -->
+        <!-- 상단 네비게이션 & 자릿수 난이도 선택 (1자리 ~ 7자리: 백만) -->
         <header class="game-header">
-            <a href="../../index.html" class="btn-home" id="btn-home" aria-label="메인 홈으로 이동">🏠 홈으로</a>
-            <h1 class="game-title">🔢 넘버블록 수&양 덧셈 놀이</h1>
+            <div class="header-left">
+                <a href="../../index.html" class="btn-home" id="btn-home" aria-label="메인 홈으로 이동">🏠 홈으로</a>
+                <h1 class="game-title">🔢 넘버블록 수&양 덧셈 놀이</h1>
+            </div>
             
-            <!-- 자릿수 난이도 선택 버튼 -->
+            <!-- 자릿수 난이도 선택 버튼 (1자리~7자리 백만까지) -->
             <div class="digit-selector" id="digit-selector" role="region" aria-label="자릿수 선택">
-                <span class="selector-label">자릿수:</span>
-                <button class="digit-btn active" data-digits="1" id="digit-btn-1">1자리 (1~9)</button>
-                <button class="digit-btn" data-digits="2" id="digit-btn-2">2자리 (10~99)</button>
-                <button class="digit-btn" data-digits="3" id="digit-btn-3">3자리 (100~999)</button>
+                <span class="selector-label">자릿수 선택:</span>
+                <button class="digit-btn active" data-digits="1" id="digit-btn-1">1자리</button>
+                <button class="digit-btn" data-digits="2" id="digit-btn-2">2자리</button>
+                <button class="digit-btn" data-digits="3" id="digit-btn-3">3자리 (백)</button>
+                <button class="digit-btn" data-digits="4" id="digit-btn-4">4자리 (천)</button>
+                <button class="digit-btn" data-digits="5" id="digit-btn-5">5자리 (만)</button>
+                <button class="digit-btn" data-digits="6" id="digit-btn-6">6자리 (십만)</button>
+                <button class="digit-btn" data-digits="7" id="digit-btn-7">7자리 (백만)</button>
             </div>
         </header>
 
-        <!-- 자릿수 칸막이 헤더 (백의 자리 | 십의 자리 | 일의 자리) -->
-        <div class="partition-header">
-            <div class="partition-label col-100">100의 자리 (백)</div>
-            <div class="partition-label col-10">10의 자리 (십)</div>
-            <div class="partition-label col-1">1의 자리 (일 - 5개 묶음)</div>
+        <!-- 동적 자릿수 칸막이 헤더 (백만 | 십만 | 만 | 천 | 백 | 십 | 일) -->
+        <div class="partition-header" id="partition-header">
+            <!-- 스크립트에서 동적 생성 -->
         </div>
 
         <!-- 게임 메인 보드 -->
@@ -49,7 +53,7 @@
             <section class="num-row" id="row-num1">
                 <div class="num-display-badge" id="num1-text">14</div>
                 <div class="partition-columns-wrapper" id="num1-blocks-box" aria-label="첫번째 수 블록 시각화">
-                    <!-- 스크립트에서 3개 자릿수 컬럼 칸막이 형태로 동적 생성 -->
+                    <!-- 스크립트에서 동적 생성 -->
                 </div>
             </section>
 
@@ -62,7 +66,7 @@
             <section class="num-row" id="row-num2">
                 <div class="num-display-badge" id="num2-text">31</div>
                 <div class="partition-columns-wrapper" id="num2-blocks-box" aria-label="두번째 수 블록 시각화">
-                    <!-- 스크립트에서 3개 자릿수 컬럼 칸막이 형태로 동적 생성 -->
+                    <!-- 스크립트에서 동적 생성 -->
                 </div>
             </section>
 

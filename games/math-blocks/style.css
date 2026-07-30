@@ -1,10 +1,18 @@
-/* 넘버블록 수와 양 덧셈 게임 전용 스타일 (자릿수 고정 칸막이 & Ten-frame 5개 묶음) */
+/* 넘버블록 수와 양 덧셈 게임 전용 스타일 (모든 자릿수 5개 묶음 & 백만 단위 확장) */
 :root {
     --bg-game: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
     --font-heading: 'Jua', 'Gaegu', cursive, sans-serif;
     --font-body: 'Gaegu', 'Jua', cursive, sans-serif;
     
     /* 블록 전용 컬러 패밀리 */
+    --block-1000000-bg: #9c88ff;
+    --block-1000000-border: #8c7ae6;
+    --block-100000-bg: #487eb0;
+    --block-100000-border: #40739e;
+    --block-10000-bg: #00d2d3;
+    --block-10000-border: #01a3a4;
+    --block-1000-bg: #ff6b6b;
+    --block-1000-border: #ee5253;
     --block-100-bg: #48dbfb;
     --block-100-border: #0abde3;
     --block-10-bg: #ff9ff3;
@@ -57,7 +65,7 @@ body {
 .game-container {
     position: relative;
     z-index: 1;
-    max-width: 1050px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 1rem;
     display: flex;
@@ -71,14 +79,20 @@ body {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    background: rgba(255, 255, 255, 0.75);
-    padding: 0.8rem 1.5rem;
+    gap: 0.8rem;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 0.8rem 1.2rem;
     border-radius: 24px;
     backdrop-filter: blur(10px);
     border: 3px solid #ffffff;
     box-shadow: 0 8px 20px rgba(0,0,0,0.06);
     margin-bottom: 0.8rem;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 }
 
 .btn-home {
@@ -88,9 +102,10 @@ body {
     padding: 0.5rem 1.2rem;
     border-radius: 16px;
     font-family: var(--font-heading);
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     box-shadow: 0 4px 0 #ee5253;
     transition: transform 0.1s, background 0.2s;
+    white-space: nowrap;
 }
 .btn-home:hover {
     background: #ff8787;
@@ -99,24 +114,26 @@ body {
 
 .game-title {
     font-family: var(--font-heading);
-    font-size: 1.8rem;
+    font-size: 1.7rem;
     color: #383838;
 }
 
 .digit-selector {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.3rem;
     background: rgba(255, 255, 255, 0.9);
-    padding: 0.3rem 0.6rem;
+    padding: 0.3rem 0.5rem;
     border-radius: 18px;
     border: 2px solid #c8d6e5;
+    flex-wrap: wrap;
 }
 
 .selector-label {
     font-weight: bold;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: #576574;
+    margin-right: 0.2rem;
 }
 
 .digit-btn {
@@ -124,11 +141,12 @@ body {
     background: #f1f2f6;
     color: #2f3542;
     font-family: var(--font-heading);
-    padding: 0.4rem 0.9rem;
-    border-radius: 12px;
-    font-size: 1.05rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
     cursor: pointer;
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .digit-btn:hover {
@@ -145,24 +163,30 @@ body {
 /* 자릿수 고정 칸막이 헤더 라벨 */
 .partition-header {
     display: flex;
-    margin-left: 120px; /* 수식 숫자 배지 너비 고려 */
+    margin-left: 140px; /* 수식 숫자 배지 너비 고려 */
     margin-bottom: 0.3rem;
-    padding: 0 0.5rem;
+    padding: 0 0.3rem;
+    overflow-x: auto;
 }
 
 .partition-label {
     flex: 1;
     font-family: var(--font-heading);
-    font-size: 1.15rem;
+    font-size: 1rem;
     font-weight: bold;
     text-align: center;
-    padding: 0.3rem;
-    border-radius: 12px;
+    padding: 0.25rem;
+    border-radius: 10px;
     background: rgba(255, 255, 255, 0.6);
-    margin: 0 4px;
+    margin: 0 2px;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+    white-space: nowrap;
 }
 
+.partition-label.col-1000000 { color: #8c7ae6; border-top: 3px solid #8c7ae6; }
+.partition-label.col-100000 { color: #40739e; border-top: 3px solid #40739e; }
+.partition-label.col-10000 { color: #01a3a4; border-top: 3px solid #01a3a4; }
+.partition-label.col-1000 { color: #ee5253; border-top: 3px solid #ee5253; }
 .partition-label.col-100 { color: #0abde3; border-top: 3px solid #0abde3; }
 .partition-label.col-10 { color: #f368e0; border-top: 3px solid #f368e0; }
 .partition-label.col-1 { color: #ff9f43; border-top: 3px solid #ff9f43; }
@@ -171,7 +195,7 @@ body {
 .math-board {
     background: rgba(255, 255, 255, 0.85);
     border-radius: 32px;
-    padding: 1.5rem;
+    padding: 1.2rem;
     box-shadow: 0 15px 35px rgba(0,0,0,0.08);
     border: 4px solid #ffffff;
     display: flex;
@@ -179,24 +203,26 @@ body {
     gap: 1rem;
 }
 
-/* 수식 행 (숫자 배지 + 3개 자릿수 고정 칸막이) */
+/* 수식 행 */
 .num-row {
     display: flex;
     align-items: center;
-    gap: 1.2rem;
+    gap: 1rem;
     background: #f8f9fa;
-    padding: 0.8rem 1.2rem;
+    padding: 0.8rem 1rem;
     border-radius: 24px;
     border: 2px solid #e9ecef;
+    overflow-x: auto;
 }
 
 .num-display-badge {
     font-family: var(--font-heading);
-    font-size: 2.6rem;
+    font-size: 2.2rem;
     background: #ff9f43;
     color: #ffffff;
-    min-width: 90px;
+    min-width: 120px;
     height: 70px;
+    padding: 0 0.8rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -204,9 +230,10 @@ body {
     box-shadow: 0 6px 0 #ee5253;
     text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
     flex-shrink: 0;
+    word-break: break-all;
 }
 
-/* 자릿수 칸막이 분할 래퍼 (3개 컬럼 고정) */
+/* 자릿수 칸막이 분할 래퍼 (최대 7개 컬럼) */
 .partition-columns-wrapper {
     display: flex;
     flex: 1;
@@ -221,12 +248,13 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.4rem;
-    margin: 0 3px;
+    padding: 0.3rem;
+    margin: 0 2px;
     border-right: 2px dashed rgba(0, 0, 0, 0.1);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.4);
     position: relative;
+    overflow: hidden;
 }
 
 .digit-column:last-child {
@@ -237,7 +265,7 @@ body {
 .digit-column.empty::after {
     content: '-';
     color: #c8d6e5;
-    font-size: 2rem;
+    font-size: 1.8rem;
     font-weight: bold;
 }
 
@@ -250,12 +278,12 @@ body {
 .op-icon {
     display: inline-block;
     font-family: var(--font-heading);
-    font-size: 2.4rem;
+    font-size: 2.2rem;
     background: #54a0ff;
     color: #ffffff;
-    width: 48px;
-    height: 48px;
-    line-height: 46px;
+    width: 44px;
+    height: 44px;
+    line-height: 42px;
     border-radius: 50%;
     box-shadow: 0 4px 0 #2e86de;
 }
@@ -266,31 +294,102 @@ body {
     margin: 0.2rem 0;
 }
 
-/* 넘버블록 디자인 (100-블록, 10-블록, 1-블록) */
-.block-group {
+/* 공통 5개 묶음 Ten-Frame 2행 레이아웃 */
+.ten-frame-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+}
+
+.block-row {
+    display: flex;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.03);
+    padding: 3px 6px;
+    border-radius: 10px;
+    position: relative;
+    align-items: center;
+}
+
+.block-row.full-five {
+    border: 2px dashed rgba(0, 0, 0, 0.15);
+}
+
+.block-row.full-five::after {
+    content: '5';
+    position: absolute;
+    right: -16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    color: #576574;
+    font-weight: bold;
+}
+
+/* 블록 커스텀 스타일링 (100만, 10만, 만, 천, 100, 10, 1) */
+.block-base {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-    width: 100%;
+    font-family: var(--font-heading);
+    font-weight: bold;
+    color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 100만-블록 (👑 펄 보라 큐브) */
+.block-1000000 {
+    width: 36px;
+    height: 36px;
+    background: var(--block-1000000-bg);
+    border: 2px solid var(--block-1000000-border);
+    font-size: 0.75rem;
+}
+
+/* 10만-블록 (🔮 네이비 큐브) */
+.block-100000 {
+    width: 34px;
+    height: 34px;
+    background: var(--block-100000-bg);
+    border: 2px solid var(--block-100000-border);
+    font-size: 0.75rem;
+}
+
+/* 만-블록 (💎 민트 큐브) */
+.block-10000 {
+    width: 32px;
+    height: 32px;
+    background: var(--block-10000-bg);
+    border: 2px solid var(--block-10000-border);
+    font-size: 0.75rem;
+}
+
+/* 천-블록 (🎁 코랄 큐브) */
+.block-1000 {
+    width: 30px;
+    height: 30px;
+    background: var(--block-1000-bg);
+    border: 2px solid var(--block-1000-border);
+    font-size: 0.75rem;
 }
 
 /* 100-블록 (10x10 판) */
 .block-100 {
-    width: 85px;
-    height: 85px;
+    width: 55px;
+    height: 55px;
     background: var(--block-100-bg);
-    border: 3px solid var(--block-100-border);
-    border-radius: 12px;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    border: 2px solid var(--block-100-border);
+    border-radius: 8px;
     display: grid;
     grid-template-columns: repeat(10, 1fr);
     grid-template-rows: repeat(10, 1fr);
     gap: 1px;
-    padding: 3px;
-    position: relative;
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    padding: 2px;
 }
 
 .block-100-grid-cell {
@@ -298,19 +397,47 @@ body {
     border-radius: 1px;
 }
 
+/* 10-블록 (1x10 기둥) */
+.block-10 {
+    width: 20px;
+    height: 55px;
+    background: var(--block-10-bg);
+    border: 2px solid var(--block-10-border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px;
+}
+
+.block-10-segment {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 1px;
+}
+
+/* 1-블록 (1x1 큐브) */
+.block-1 {
+    width: 26px;
+    height: 26px;
+    background: var(--block-1-bg);
+    border: 2px solid var(--block-1-border);
+    border-radius: 6px;
+}
+
 .block-eyes {
     position: absolute;
-    top: 30%;
+    top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     display: flex;
-    gap: 8px;
+    gap: 3px;
     pointer-events: none;
 }
 
 .eye {
-    width: 10px;
-    height: 10px;
+    width: 5px;
+    height: 5px;
     background: #fff;
     border-radius: 50%;
     display: flex;
@@ -319,102 +446,10 @@ body {
 }
 .eye::after {
     content: '';
-    width: 5px;
-    height: 5px;
+    width: 2.5px;
+    height: 2.5px;
     background: #000;
     border-radius: 50%;
-}
-
-.block-label {
-    position: absolute;
-    bottom: 4px;
-    right: 6px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    color: #000;
-    opacity: 0.7;
-    font-family: var(--font-heading);
-}
-
-/* 10-블록 (1x10 기둥) */
-.block-10 {
-    width: 26px;
-    height: 85px;
-    background: var(--block-10-bg);
-    border: 3px solid var(--block-10-border);
-    border-radius: 10px;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 3px;
-    position: relative;
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.block-10-segment {
-    height: 6px;
-    background: rgba(255, 255, 255, 0.4);
-    border-radius: 2px;
-}
-
-/* 1-블록 (1x1 큐브) */
-.block-1 {
-    width: 30px;
-    height: 30px;
-    background: var(--block-1-bg);
-    border: 3px solid var(--block-1-border);
-    border-radius: 8px;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.block-1 .block-eyes {
-    top: 50%;
-    gap: 4px;
-}
-.block-1 .eye {
-    width: 6px;
-    height: 6px;
-}
-.block-1 .eye::after {
-    width: 3px;
-    height: 3px;
-}
-
-/* 1-블록 5개 묶음 (Ten-Frame 2행 5열 레이아웃) */
-.ones-ten-frame-container {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    align-items: center;
-}
-
-.ones-row {
-    display: flex;
-    gap: 5px;
-    background: rgba(254, 202, 87, 0.15);
-    padding: 4px 7px;
-    border-radius: 12px;
-    border: 2px dashed #feca57;
-    position: relative;
-}
-
-/* 5개 세트 라벨 힌트 */
-.ones-row.full-five::after {
-    content: '5';
-    position: absolute;
-    right: -18px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-family: var(--font-heading);
-    font-size: 0.9rem;
-    color: #ff9f43;
-    font-weight: bold;
 }
 
 @keyframes popIn {
@@ -442,13 +477,14 @@ body {
 
 .equal-icon {
     font-family: var(--font-heading);
-    font-size: 3rem;
+    font-size: 2.8rem;
     color: #ff9f43;
 }
 
 .answer-box-display {
-    min-width: 140px;
-    height: 75px;
+    min-width: 160px;
+    height: 70px;
+    padding: 0 1rem;
     background: #ffffff;
     border: 4px solid #54a0ff;
     border-radius: 24px;
@@ -456,12 +492,13 @@ body {
     align-items: center;
     justify-content: center;
     font-family: var(--font-heading);
-    font-size: 3.2rem;
+    font-size: 2.6rem;
     color: #2e86de;
     box-shadow: inset 0 4px 8px rgba(0,0,0,0.05);
     outline: none;
     cursor: pointer;
     transition: border-color 0.2s, box-shadow 0.2s;
+    word-break: break-all;
 }
 
 .answer-box-display:focus, .answer-box-display.focused {
@@ -477,13 +514,14 @@ body {
     background: #10ac84;
     color: #ffffff;
     border: none;
-    padding: 0.8rem 1.8rem;
+    padding: 0.8rem 1.6rem;
     font-family: var(--font-heading);
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     border-radius: 20px;
     box-shadow: 0 6px 0 #0e8464;
     cursor: pointer;
     transition: all 0.15s ease;
+    white-space: nowrap;
 }
 
 .btn-submit:hover {
@@ -498,18 +536,19 @@ body {
 /* 입력된 숫자 블록 실시간 시각화 */
 .merged-blocks-preview {
     background: rgba(255, 255, 255, 0.6);
-    padding: 0.8rem 1.2rem;
+    padding: 0.8rem;
     border-radius: 16px;
     border: 1px solid #ffeaa7;
     min-height: 90px;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow-x: auto;
 }
 
 .preview-hint {
     color: #8395a7;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     text-align: center;
     width: 100%;
 }
@@ -521,7 +560,7 @@ body {
     align-items: center;
     justify-content: center;
     font-family: var(--font-heading);
-    font-size: 1.8rem;
+    font-size: 1.7rem;
     text-align: center;
     border-radius: 18px;
     transition: all 0.3s ease;
@@ -555,17 +594,17 @@ body {
 
 /* 하단 키패드 및 조작 설명 */
 .controls-area {
-    margin-top: 1.2rem;
+    margin-top: 1rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.8rem;
     align-items: center;
 }
 
 .keypad-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.8rem;
+    gap: 0.7rem;
     width: 100%;
     max-width: 420px;
 }
@@ -574,7 +613,7 @@ body {
     background: #ffffff;
     border: 3px solid #c8d6e5;
     border-radius: 18px;
-    padding: 0.8rem 0;
+    padding: 0.75rem 0;
     font-family: var(--font-heading);
     font-size: 1.8rem;
     color: #2f3542;
@@ -616,7 +655,7 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     color: #485460;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: bold;
 }
 
@@ -631,13 +670,13 @@ body {
     z-index: 99;
 }
 
-/* 모바일 대응 */
-@media (max-width: 700px) {
-    .partition-header { margin-left: 0; font-size: 0.95rem; }
+/* 모바일 및 고자릿수 반응형 대응 */
+@media (max-width: 800px) {
+    .partition-header { margin-left: 0; font-size: 0.85rem; }
     .num-row { flex-direction: column; align-items: stretch; }
-    .num-display-badge { width: 100%; height: 50px; font-size: 2.2rem; }
-    .partition-columns-wrapper { flex-direction: row; }
+    .num-display-badge { width: 100%; height: 50px; font-size: 1.8rem; }
+    .partition-columns-wrapper { flex-direction: row; overflow-x: auto; }
     .digit-column { min-height: 80px; padding: 0.2rem; }
-    .answer-box-display { min-width: 110px; height: 60px; font-size: 2.5rem; }
-    .btn-submit { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
+    .answer-box-display { min-width: 120px; height: 60px; font-size: 2.1rem; }
+    .btn-submit { font-size: 1.2rem; padding: 0.6rem 1.1rem; }
 }
