@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 포물선 대포 놀이 - 4~5세 수학 웹 게임</title>
+    <meta name="description" content="발사 각도와 힘을 재미있게 조절하여 대포를 발사하고, 날아간 거리와 넘버블록스 블록을 보며 포물선과 수량을 공부해요.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 배경 데코 -->
+    <div class="bg-decor">
+        <div class="bubble b1">⭐</div>
+        <div class="bubble b2">🎈</div>
+        <div class="bubble b3">✨</div>
+    </div>
+
+    <div class="game-container">
+        <!-- 상단 헤더 & 모드 선택 -->
+        <header class="game-header">
+            <div class="header-left">
+                <a href="../../index.html" class="btn-home" id="btn-home" aria-label="메인 홈으로 이동">🏠 홈으로</a>
+                <h1 class="game-title">🚀 신나는 포물선 대포 놀이</h1>
+            </div>
+            
+            <div class="mode-selector" id="mode-selector">
+                <span class="selector-label">놀이 모드:</span>
+                <button class="mode-btn active" data-mode="free" id="mode-free">자유 발사 연습</button>
+                <button class="mode-btn" data-mode="target" id="mode-target">🎯 과녁 맞추기 미션</button>
+            </div>
+        </header>
+
+        <!-- 메인 물리 게임 판넬 -->
+        <main class="game-main-area">
+            <!-- Canvas 보드 (2D 물리 시각화) -->
+            <div class="canvas-wrapper">
+                <canvas id="cannon-canvas"></canvas>
+            </div>
+
+            <!-- 결과 정보창 & 거리 블록 렌더링 영역 -->
+            <section class="result-board" id="result-board">
+                <div class="result-metrics">
+                    <div class="metric-box">
+                        <span class="metric-label">날아간 거리 (양)</span>
+                        <span class="metric-value" id="flight-distance">0</span>
+                    </div>
+                </div>
+                <div class="distance-blocks-container" id="distance-blocks-container" aria-label="날아간 거리 수량 블록 시각화">
+                    <p class="preview-hint">대포를 발사하면 거리가 10묶음 기둥과 1개 블록으로 나타나요!</p>
+                </div>
+            </section>
+
+            <!-- 미션 및 피드백 알림 배너 -->
+            <div class="feedback-banner" id="feedback-banner" aria-live="polite">
+                각도와 힘을 조절하고 대포를 쏴보세요!
+            </div>
+        </main>
+
+        <!-- 대포 조작 컨트롤러 -->
+        <footer class="controls-area">
+            <div class="control-panel-grid">
+                <!-- 각도 조절기 -->
+                <div class="control-card control-angle">
+                    <label for="slider-angle" class="control-label">📐 발사 각도: <span class="val-text" id="val-angle">45</span>°</label>
+                    <input type="range" id="slider-angle" min="0" max="90" value="45" class="slider-bar slider-ang">
+                </div>
+
+                <!-- 강도 조절기 -->
+                <div class="control-card control-power">
+                    <label for="slider-power" class="control-label">💪 발사 세기(힘): <span class="val-text" id="val-power">50</span></label>
+                    <input type="range" id="slider-power" min="10" max="100" value="50" class="slider-bar slider-pow">
+                </div>
+
+                <!-- 발사 버튼 -->
+                <button class="btn-fire" id="btn-fire" aria-label="대포 발사">💥 발 사 !</button>
+            </div>
+
+            <div class="control-guides">
+                <span class="guide-item">🖱️ 슬라이더를 드래그하여 각도와 힘을 바꾸세요!</span>
+                <span class="guide-item">⌨️ 스페이스바(Space) 또는 Enter 키를 눌러 대포를 쏠 수 있습니다.</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 불꽃놀이 캔버스 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <script src="audio.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

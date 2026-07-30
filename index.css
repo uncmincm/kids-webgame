@@ -118,7 +118,7 @@ body {
 .game-portal-container {
     position: relative;
     z-index: 1;
-    max-width: 1100px;
+    max-width: 1300px;
     margin: 1.5rem auto 3rem;
     padding: 0 1.5rem;
 }
@@ -143,7 +143,7 @@ body {
 /* 게임 카드 그리드 */
 .game-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 2rem;
 }
 
@@ -178,6 +178,11 @@ body {
     border-color: #64b5f6;
 }
 
+.card-math-cannon {
+    background: linear-gradient(180deg, #ffffff 0%, #e8f5e9 100%);
+    border-color: #81c784;
+}
+
 .card-badge {
     position: absolute;
     top: 15px;
@@ -191,11 +196,7 @@ body {
 }
 
 .card-badge.new-badge {
-    background: #9c88ff;
-}
-
-.card-badge.preparing {
-    background: #8395a7;
+    background: #4caf50;
 }
 
 /* 카드 아이콘 연출 */
@@ -214,6 +215,10 @@ body {
     background: rgba(100, 181, 246, 0.25);
 }
 
+.cannon-icon-bg {
+    background: rgba(129, 199, 132, 0.25);
+}
+
 .multi-preview-box {
     background: #1e90ff;
     color: #fff;
@@ -228,6 +233,26 @@ body {
     font-family: var(--font-heading);
     font-size: 2rem;
     color: #ff4757;
+}
+
+.cannon-preview-icon {
+    font-size: 3.2rem;
+    transform: rotate(45deg);
+    animation: sway 3s infinite ease-in-out;
+}
+
+.cannon-trajectory {
+    font-size: 2.2rem;
+    color: #ff9800;
+}
+
+.cannon-target {
+    font-size: 3rem;
+}
+
+@keyframes sway {
+    0%, 100% { transform: rotate(40deg); }
+    50% { transform: rotate(50deg); }
 }
 
 .block-preview {
@@ -263,10 +288,6 @@ body {
     background: #feca57;
     border: 2px solid #ff9f43;
     font-size: 0.9rem;
-}
-
-.coming-icon {
-    font-size: 4rem;
 }
 
 .card-content h3 {
@@ -318,27 +339,14 @@ body {
     box-shadow: 0 5px 0 #8c7ae6;
 }
 
-.game-card:hover .card-btn {
-    background: #1dd1a1;
+.btn-cannon {
+    background: #4caf50;
+    box-shadow: 0 5px 0 #388e3c;
 }
 
-.game-card:hover .btn-multi {
-    background: #a29bfe;
-}
-
-.card-btn.disabled {
-    background: #c8d6e5;
-    box-shadow: 0 5px 0 #8395a7;
-    cursor: not-allowed;
-}
-
-.card-coming-soon {
-    opacity: 0.75;
-}
-.card-coming-soon:hover {
-    transform: none;
-    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
-}
+.game-card:hover .card-btn { background: #1dd1a1; }
+.game-card:hover .btn-multi { background: #a29bfe; }
+.game-card:hover .btn-cannon { background: #66bb6a; }
 
 /* 푸터 */
 .main-footer {
