@@ -1,21 +1,27 @@
 /**
  * 넘버블록 수와 양 덧셈 게임 코어 로직
- * - 기본 블록 숫자 라벨 표기 (1, 10, 100, 1,000, 1만 등)
- * - 1,000-블록: 내부 100-판 색상(하늘색) + 10개 묶음 외곽 테두리(붉은색) 2중 구분
- * - 좌우 스크롤바 전면 제거 및 자릿수별 자동 줌아웃 (Auto-Zoom Scaling)
+ * - 자릿수별 정렬 토글 기능 (isPartitionAligned 토글에 따른 파티션 vs 자유 연속 렌더링 완벽 분기!)
+ * - 화면 전체 100% Full-Width 시원시원한 줌 스케일링
+ * - 직접 문제 만들기 (Custom Problem Maker) 모달 및 수식 생성 지원
+ * - 1,000-블록: 100-판과 100% 동일한 하늘색 Face Color(#48dbfb) + 세워진 빨간 테두리(#ff4757) 3D 큐브
+ * - 10,000-블록: 속 빨간테두리 하늘색 1,000 상자 10개가 모인 10,000 입체 묶음
+ * - 수학적 1:10:100 비례 체계 및 숫자 라벨 각인
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     // 상태 관리 변수
     let currentDigits = 1; // 1~7 (1자리 ~ 7자리: 백만)
+    let isPartitionAligned = true; // 자릿수별 정렬 토글 상태 (기본 true)
     let num1 = 0;
     let num2 = 0;
     let correctAnswer = 0;
     let userInput = '';
     let isProcessing = false;
+    let isCustomProblem = false; // 커스텀 지정 문제 여부
 
     // DOM 요소 참조
-    const mathBoard = document.querySelector('.math-board');
+    const mathBoard = document.getElementById('math-board');
+    const chkPartitionAlign = document.getElementById('chk-partition-align');
     const digitBtns = document.querySelectorAll('.digit-btn');
     const partitionHeader = document.getElementById('partition-header');
     const num1Text = document.getElementById('num1-text');
@@ -29,6 +35,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const keypad = document.getElementById('onscreen-keypad');
     const canvas = document.getElementById('fireworks-canvas');
     const ctx = canvas.getContext('2d');
+
+    // 커스텀 모달 DOM 참조
+    const btnCustomOpen = document.getElementById('btn-custom-open');
+    const customModal = document.getElementById('custom-modal');
+    const btnModalClose = document.getElementById('btn-modal-close');
+    const customInputA = document.getElementById('custom-input-a');
+    const customInputB = document.getElementById('custom-input-b');
+    const modalErrorMsg = document.getElementById('modal-error-msg');
+    const btnCreateProblem = document.getElementById('btn-create-problem');
 
     // 자릿수 정보 정의 (1부터 1,000,000까지)
     const DIGIT_SPECS = [
@@ -50,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', resizeCanvas);
 
     // ==========================================
-    // 0. 자릿수 헤더 동적 렌더링 & 줌아웃 클래스 연동
+    // 0. 자릿수 헤더 동적 렌더링 & Auto-Shrink 줌 연동
     // ==========================================
     function renderPartitionHeader() {
         partitionHeader.innerHTML = '';
@@ -62,9 +77,20 @@ document.addEventListener('DOMContentLoaded', () => {
             partitionHeader.appendChild(labelEl);
         });
 
-        // 줌아웃 스케일 클래스 지정 (digits-scale-1 ~ digits-scale-7)
+        // 자릿수별 Auto-Shrink 스케일 지정 (digits-scale-1 ~ digits-scale-7)
         mathBoard.className = `math-board digits-scale-${currentDigits}`;
         partitionHeader.className = `partition-header digits-scale-${currentDigits}`;
+
+        // 자릿수 정렬 토글 클래스 연동
+        if (isPartitionAligned) {
+            mathBoard.classList.add('partition-mode');
+            mathBoard.classList.remove('no-partition-mode');
+            partitionHeader.classList.remove('hidden-header');
+        } else {
+            mathBoard.classList.remove('partition-mode');
+            mathBoard.classList.add('no-partition-mode');
+            partitionHeader.classList.add('hidden-header');
+        }
     }
 
     // ==========================================
@@ -100,19 +126,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return frameContainer;
     }
 
-    // 단일 블록 엘리먼트 팩토리 (라벨 및 1,000 2중 색상 구조)
+    // 단일 블록 엘리먼트 팩토리
     function createSingleBlockElement(unitValue) {
         const block = document.createElement('div');
         block.className = `block-base block-${unitValue}`;
 
         if (unitValue === 1) {
-            // 💡 1-큐브 (1 라벨 부착)
+            // 1-큐브
             block.innerHTML = `
                 <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">1</span>
             `;
         } else if (unitValue === 10) {
-            // 💡 10-기둥 (10 라벨 부착)
+            // 10-기둥
             for (let s = 0; s < 10; s++) {
                 const seg = document.createElement('div');
                 seg.className = 'block-10-segment';
@@ -123,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="block-num-label">10</span>
             `;
         } else if (unitValue === 100) {
-            // 💡 100-판 (100 라벨 부착)
+            // 100-판
             for (let c = 0; c < 100; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'block-100-grid-cell';
@@ -134,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="block-num-label">100</span>
             `;
         } else if (unitValue === 1000) {
-            // 💡 1,000-블록: 내부 10개 층은 100-판 색상(하늘색), 10개 묶음 외곽 테두리는 1,000 전용 강조 색상(붉은색)
+            // 1,000-블록
             block.className += ' cube-3d-1000';
             const layersContainer = document.createElement('div');
             layersContainer.className = 'cube-layers-stack';
@@ -144,7 +170,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 layer.className = `cube-layer layer-${l}`;
                 layer.style.transform = `translate(${l * 2.2}px, ${-l * 2.2}px)`;
 
-                // 맨 앞 표면 레이어(9번째)
                 if (l === 9) {
                     layer.classList.add('front-layer');
                     for (let c = 0; c < 100; c++) {
@@ -159,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             block.appendChild(layersContainer);
         } else if (unitValue === 10000) {
-            // 💡 10,000-블록 (1만 라벨 부착)
+            // 10,000-블록
             block.className += ' block-10000-bar';
             const barContainer = document.createElement('div');
             barContainer.className = 'mini-1000-bar';
@@ -175,14 +200,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="block-num-label">1만</span>
             `;
         } else if (unitValue === 100000) {
-            // 100,000-블록 (10만 라벨 부착)
             block.className += ' block-100000-stack';
             block.innerHTML = `
                 <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
                 <span class="block-num-label">10만</span>
             `;
         } else if (unitValue === 1000000) {
-            // 1,000,000-블록 (100만 라벨 부착)
             block.className += ' block-1000000-stack';
             block.innerHTML = `
                 <div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>
@@ -193,29 +216,48 @@ document.addEventListener('DOMContentLoaded', () => {
         return block;
     }
 
-    // 메인 블록 렌더링 함수
+    // 💡 메인 블록 렌더링 함수 (isPartitionAligned 토글 상태에 따른 완벽한 분기)
     function renderNumberBlocks(container, number) {
         container.innerHTML = '';
         
         const activeSpecs = DIGIT_SPECS.slice(DIGIT_SPECS.length - currentDigits);
         let rem = number;
 
-        activeSpecs.forEach(spec => {
-            const colEl = document.createElement('div');
-            colEl.className = `digit-column ${spec.class}`;
+        if (isPartitionAligned) {
+            // 💡 [자릿수 정렬 켜짐]: 백만 | 십만 | 만 | 천 | 백 | 십 | 일 칸막이에 맞추어 정렬
+            activeSpecs.forEach(spec => {
+                const colEl = document.createElement('div');
+                colEl.className = `digit-column ${spec.class}`;
 
-            const count = Math.floor(rem / spec.value);
-            rem %= spec.value;
+                const count = Math.floor(rem / spec.value);
+                rem %= spec.value;
 
-            if (count > 0) {
-                const groupedBlocks = create5GroupedBlocks(count, () => createSingleBlockElement(spec.value));
-                colEl.appendChild(groupedBlocks);
-            } else {
-                colEl.classList.add('empty');
-            }
+                if (count > 0) {
+                    const groupedBlocks = create5GroupedBlocks(count, () => createSingleBlockElement(spec.value));
+                    colEl.appendChild(groupedBlocks);
+                } else {
+                    colEl.classList.add('empty');
+                }
 
-            container.appendChild(colEl);
-        });
+                container.appendChild(colEl);
+            });
+        } else {
+            // 💡 [자릿수 정렬 꺼짐]: 자릿수 칸막이를 완전히 제거하고 모든 블록을 수평으로 나란히 렌더링!
+            const unpartitionedWrapper = document.createElement('div');
+            unpartitionedWrapper.className = 'unpartitioned-container';
+
+            activeSpecs.forEach(spec => {
+                const count = Math.floor(rem / spec.value);
+                rem %= spec.value;
+
+                if (count > 0) {
+                    const groupedBlocks = create5GroupedBlocks(count, () => createSingleBlockElement(spec.value));
+                    unpartitionedWrapper.appendChild(groupedBlocks);
+                }
+            });
+
+            container.appendChild(unpartitionedWrapper);
+        }
     }
 
     // ==========================================
@@ -228,39 +270,33 @@ document.addEventListener('DOMContentLoaded', () => {
         feedbackBanner.className = 'feedback-banner';
         feedbackBanner.textContent = '';
 
-        renderPartitionHeader();
-
-        if (currentDigits === 1) {
-            // 1자리 수 (1 ~ 9)
-            num1 = Math.floor(Math.random() * 9) + 1;
-            num2 = Math.floor(Math.random() * 9) + 1;
-        } else if (currentDigits === 2) {
-            // 2자리 수 (10 ~ 49 위주)
-            num1 = Math.floor(Math.random() * 40) + 10;
-            num2 = Math.floor(Math.random() * 40) + 10;
-        } else if (currentDigits === 3) {
-            // 3자리 수 (100 ~ 499)
-            num1 = Math.floor(Math.random() * 400) + 100;
-            num2 = Math.floor(Math.random() * 400) + 100;
-        } else if (currentDigits === 4) {
-            // 4자리 수 (천 단위: 1,000 ~ 4,999)
-            num1 = Math.floor(Math.random() * 4000) + 1000;
-            num2 = Math.floor(Math.random() * 4000) + 1000;
-        } else if (currentDigits === 5) {
-            // 5자리 수 (만 단위: 10,000 ~ 49,999)
-            num1 = Math.floor(Math.random() * 40000) + 10000;
-            num2 = Math.floor(Math.random() * 40000) + 10000;
-        } else if (currentDigits === 6) {
-            // 6자리 수 (십만 단위: 100,000 ~ 499,999)
-            num1 = Math.floor(Math.random() * 400000) + 100000;
-            num2 = Math.floor(Math.random() * 400000) + 100000;
-        } else {
-            // 7자리 수 (백만 단위: 1,000,000 ~ 4,999,999)
-            num1 = Math.floor(Math.random() * 4000000) + 1000000;
-            num2 = Math.floor(Math.random() * 4000000) + 1000000;
+        if (!isCustomProblem) {
+            if (currentDigits === 1) {
+                num1 = Math.floor(Math.random() * 9) + 1;
+                num2 = Math.floor(Math.random() * 9) + 1;
+            } else if (currentDigits === 2) {
+                num1 = Math.floor(Math.random() * 40) + 10;
+                num2 = Math.floor(Math.random() * 40) + 10;
+            } else if (currentDigits === 3) {
+                num1 = Math.floor(Math.random() * 400) + 100;
+                num2 = Math.floor(Math.random() * 400) + 100;
+            } else if (currentDigits === 4) {
+                num1 = Math.floor(Math.random() * 4000) + 1000;
+                num2 = Math.floor(Math.random() * 4000) + 1000;
+            } else if (currentDigits === 5) {
+                num1 = Math.floor(Math.random() * 40000) + 10000;
+                num2 = Math.floor(Math.random() * 40000) + 10000;
+            } else if (currentDigits === 6) {
+                num1 = Math.floor(Math.random() * 400000) + 100000;
+                num2 = Math.floor(Math.random() * 400000) + 100000;
+            } else {
+                num1 = Math.floor(Math.random() * 4000000) + 1000000;
+                num2 = Math.floor(Math.random() * 4000000) + 1000000;
+            }
         }
 
         correctAnswer = num1 + num2;
+        renderPartitionHeader();
 
         // UI 갱신 (콤마 포맷팅)
         num1Text.textContent = num1.toLocaleString();
@@ -268,6 +304,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderNumberBlocks(num1BlocksBox, num1);
         renderNumberBlocks(num2BlocksBox, num2);
+    }
+
+    // 커스텀 문제 출제 함수
+    function setCustomProblem(valA, valB) {
+        num1 = valA;
+        num2 = valB;
+        isCustomProblem = true;
+
+        const maxVal = Math.max(num1, num2);
+        let digitsNeeded = 1;
+        if (maxVal >= 1000000) digitsNeeded = 7;
+        else if (maxVal >= 100000) digitsNeeded = 6;
+        else if (maxVal >= 10000) digitsNeeded = 5;
+        else if (maxVal >= 1000) digitsNeeded = 4;
+        else if (maxVal >= 100) digitsNeeded = 3;
+        else if (maxVal >= 10) digitsNeeded = 2;
+
+        currentDigits = digitsNeeded;
+
+        digitBtns.forEach(btn => {
+            if (parseInt(btn.dataset.digits, 10) === currentDigits) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        generateProblem();
     }
 
     // 사용자 입력값에 따른 UI & 실시간 블록 합체 시각화 갱신
@@ -301,10 +365,10 @@ document.addEventListener('DOMContentLoaded', () => {
             
             triggerFireworks();
 
-            // 2초 후 다음 문제 이동
             setTimeout(() => {
+                isCustomProblem = false;
                 generateProblem();
-            }, 2000);
+            }, 2500);
         } else {
             window.kidsAudio.playErrorSound();
             feedbackBanner.className = 'feedback-banner error';
@@ -325,7 +389,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.kidsAudio.playClickSound();
             }
         } else if (!isNaN(parseInt(val, 10))) {
-            // 최대 8자리 입력 제한
             if (userInput.length < 8) {
                 if (userInput === '0') userInput = val;
                 else userInput += val;
@@ -336,8 +399,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 4. 이벤트 리스너 등록
+    // 4. 이벤트 리스너 등록 & 토글 / 모달 연동
     // ==========================================
+
+    // 💡 자릿수별 정렬 토글 체크박스 변경 이벤트
+    chkPartitionAlign.addEventListener('change', (e) => {
+        isPartitionAligned = e.target.checked;
+        window.kidsAudio.playClickSound();
+        generateProblem(); // 자릿수 토글 상태 반영하여 즉시 재생성!
+    });
+
+    // 커스텀 모달 열기/닫기
+    btnCustomOpen.addEventListener('click', () => {
+        window.kidsAudio.playClickSound();
+        modalErrorMsg.textContent = '';
+        customInputA.value = '';
+        customInputB.value = '';
+        customModal.classList.remove('hidden');
+    });
+
+    btnModalClose.addEventListener('click', () => {
+        window.kidsAudio.playClearSound();
+        customModal.classList.add('hidden');
+    });
+
+    // 커스텀 문제 생성 확인 버튼
+    btnCreateProblem.addEventListener('click', () => {
+        const valA = parseInt(customInputA.value, 10);
+        const valB = parseInt(customInputB.value, 10);
+
+        if (isNaN(valA) || isNaN(valB) || valA < 1 || valB < 1) {
+            modalErrorMsg.textContent = '⚠️ 1 이상의 숫자를 정확히 입력해주세요!';
+            window.kidsAudio.playErrorSound();
+            return;
+        }
+
+        if (valA > 4999999 || valB > 4999999) {
+            modalErrorMsg.textContent = '⚠️ 숫자가 너무 커요! 5,000,000 이하로 적어주세요.';
+            window.kidsAudio.playErrorSound();
+            return;
+        }
+
+        window.kidsAudio.playSuccessFanfare();
+        customModal.classList.add('hidden');
+        setCustomProblem(valA, valB);
+    });
 
     // 자릿수 변경 버튼 클릭
     digitBtns.forEach(btn => {
@@ -345,6 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
             digitBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             currentDigits = parseInt(btn.dataset.digits, 10);
+            isCustomProblem = false;
             window.kidsAudio.playClickSound();
             generateProblem();
         });
@@ -365,21 +472,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 키보드 조작 지원 (마우스 + 키보드 완벽 통합)
     document.addEventListener('keydown', (e) => {
-        // 숫자 키 (0 ~ 9)
+        if (!customModal.classList.contains('hidden')) return;
+
         if (e.key >= '0' && e.key <= '9') {
             handleInputKey(e.key);
-        }
-        // 지우기 키 (Backspace, Delete)
-        else if (e.key === 'Backspace' || e.key === 'Delete') {
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
             handleInputKey('back');
-        }
-        // 엔터 키 (제출)
-        else if (e.key === 'Enter') {
+        } else if (e.key === 'Enter') {
             e.preventDefault();
             checkAnswer();
-        }
-        // C 키 (전체 지우기)
-        else if (e.key === 'c' || e.key === 'C') {
+        } else if (e.key === 'c' || e.key === 'C') {
             handleInputKey('clear');
         }
     });
@@ -419,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 alive = true;
                 p.x += p.vx;
                 p.y += p.vy;
-                p.vy += 0.2; // 중력 효과
+                p.vy += 0.2;
                 p.alpha -= p.decay;
 
                 ctx.save();

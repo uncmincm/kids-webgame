@@ -173,6 +173,11 @@ body {
     border-color: #ffd166;
 }
 
+.card-math-multi {
+    background: linear-gradient(180deg, #ffffff 0%, #e3f2fd 100%);
+    border-color: #64b5f6;
+}
+
 .card-badge {
     position: absolute;
     top: 15px;
@@ -183,6 +188,10 @@ body {
     border-radius: 20px;
     font-size: 1rem;
     font-weight: bold;
+}
+
+.card-badge.new-badge {
+    background: #9c88ff;
 }
 
 .card-badge.preparing {
@@ -199,6 +208,26 @@ body {
     margin-bottom: 1rem;
     background: rgba(255, 230, 109, 0.25);
     border-radius: 20px;
+}
+
+.multi-icon-bg {
+    background: rgba(100, 181, 246, 0.25);
+}
+
+.multi-preview-box {
+    background: #1e90ff;
+    color: #fff;
+    font-family: var(--font-heading);
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    box-shadow: 0 3px 0 #1c7ed6;
+}
+
+.multi-op {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: #ff4757;
 }
 
 .block-preview {
@@ -284,8 +313,17 @@ body {
     transition: background 0.2s, transform 0.1s;
 }
 
+.btn-multi {
+    background: #9c88ff;
+    box-shadow: 0 5px 0 #8c7ae6;
+}
+
 .game-card:hover .card-btn {
     background: #1dd1a1;
+}
+
+.game-card:hover .btn-multi {
+    background: #a29bfe;
 }
 
 .card-btn.disabled {

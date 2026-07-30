@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>넘버블록 수&양 곱셈 놀이 - 4~5세 수학 웹 게임</title>
+    <meta name="description" content="A개짜리 블록 묶음이 B번 반복되는 곱셈의 원리를 수와 양으로 쉽게 배우는 어린이 수학 게임입니다.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 배경 데코 -->
+    <div class="bg-decor">
+        <div class="bubble b1">⭐</div>
+        <div class="bubble b2">🎈</div>
+        <div class="bubble b3">✨</div>
+    </div>
+
+    <div class="game-container">
+        <!-- 상단 헤더 & 곱셈 범위 선택 + 토글 체크박스 + 문제 직접 만들기 버튼 -->
+        <header class="game-header">
+            <div class="header-left">
+                <a href="../../index.html" class="btn-home" id="btn-home" aria-label="메인 홈으로 이동">🏠 홈으로</a>
+                <h1 class="game-title">✖️ 넘버블록 수&양 곱셈 놀이</h1>
+                <button class="btn-custom-open" id="btn-custom-open">✏️ 문제 직접 만들기</button>
+            </div>
+            
+            <div class="header-right-controls">
+                <!-- 💡 자릿수별 정렬 토글 체크박스 -->
+                <label class="toggle-align-label" for="chk-partition-align">
+                    <input type="checkbox" id="chk-partition-align" checked>
+                    <span class="toggle-custom-box"></span>
+                    <span class="toggle-text">☑️ 자릿수별 정렬하기</span>
+                </label>
+
+                <div class="range-selector" id="range-selector">
+                    <span class="selector-label">난이도:</span>
+                    <button class="range-btn active" data-mode="easy" id="mode-easy">1~5단 (기초)</button>
+                    <button class="range-btn" data-mode="hard" id="mode-hard">6~9단 (도전)</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 곱셈 메인 보드 -->
+        <main class="math-board partition-mode" id="math-board">
+            <!-- 수식 표시 카드 (A × B) -->
+            <section class="formula-card">
+                <div class="num-badge badge-a" id="num-a">3</div>
+                <span class="multi-icon">×</span>
+                <div class="num-badge badge-b" id="num-b">4</div>
+                <span class="meaning-text" id="meaning-text">(3개씩 4번 반복!)</span>
+            </section>
+
+            <!-- A개짜리 블록 묶음이 B개 그룹으로 배치되는 반복 묶음 보드 -->
+            <section class="groups-board" id="groups-board" aria-label="반복 묶음 시각화 보드">
+                <!-- 스크립트에서 동적 렌더링 -->
+            </section>
+
+            <hr class="calc-divider">
+
+            <!-- 정답 입력 및 변신 합체 시각화 영역 -->
+            <section class="answer-section">
+                <div class="answer-input-group">
+                    <span class="equal-icon">=</span>
+                    <div class="answer-box-display" id="user-answer-display" tabIndex="0" aria-label="정답 입력창">
+                        <span class="placeholder">?</span>
+                    </div>
+                    <button class="btn-submit" id="btn-submit" aria-label="정답 확인">확인! 🚀</button>
+                </div>
+
+                <!-- 정답 시 수량이 10진수 3D 블록으로 변신 합체되는 힌트 공간 -->
+                <div class="merged-result-preview" id="merged-result-preview" aria-label="합체 수량 변환 시각화">
+                    <p class="preview-hint" id="preview-hint">정답을 맞추면 묶음들이 10개 묶음과 1개 블록으로 합쳐져요!</p>
+                </div>
+            </section>
+
+            <!-- 칭찬 피드백 배너 -->
+            <div class="feedback-banner" id="feedback-banner" aria-live="polite">
+                <!-- 정답/오답 메시지 -->
+            </div>
+        </main>
+
+        <!-- 키패드 & 조작 안내 -->
+        <footer class="controls-area">
+            <div class="keypad-grid" id="onscreen-keypad">
+                <button class="key-btn" data-val="1">1</button>
+                <button class="key-btn" data-val="2">2</button>
+                <button class="key-btn" data-val="3">3</button>
+                <button class="key-btn" data-val="4">4</button>
+                <button class="key-btn" data-val="5">5</button>
+                <button class="key-btn" data-val="6">6</button>
+                <button class="key-btn" data-val="7">7</button>
+                <button class="key-btn" data-val="8">8</button>
+                <button class="key-btn" data-val="9">9</button>
+                <button class="key-btn key-clear" data-val="clear" id="key-clear">C (지우기)</button>
+                <button class="key-btn" data-val="0">0</button>
+                <button class="key-btn key-back" data-val="back" id="key-back">⌫ (하나지우기)</button>
+            </div>
+            
+            <div class="control-guides">
+                <span class="guide-item">🖱️ 마우스로 숫자를 누르거나</span>
+                <span class="guide-item">⌨️ 키보드 숫자키(0~9) & Enter 키로 정답을 입력하세요!</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ✏️ 곱셈 문제 직접 만들기 팝업 모달 -->
+    <div class="modal-overlay hidden" id="custom-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>✏️ 직접 곱셈 문제 만들기</h2>
+                <button class="btn-modal-close" id="btn-modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-guide">묶음 당 블록 수(A)와 반복 묶음 횟수(B)를 원하는 크기로 자유롭게 적어보세요!</p>
+                <div class="custom-input-row">
+                    <div class="input-group">
+                        <label for="custom-input-a">묶음 당 개수 (A)</label>
+                        <input type="number" id="custom-input-a" placeholder="예: 12" min="1" max="999">
+                    </div>
+                    <span class="custom-plus">×</span>
+                    <div class="input-group">
+                        <label for="custom-input-b">반복 묶음 횟수 (B)</label>
+                        <input type="number" id="custom-input-b" placeholder="예: 5" min="1" max="99">
+                    </div>
+                </div>
+                <div class="modal-error" id="modal-error-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-create-problem" id="btn-create-problem">곱셈 완성! 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 불꽃놀이 캔버스 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <script src="audio.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

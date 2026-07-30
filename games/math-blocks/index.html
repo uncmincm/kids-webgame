@@ -22,23 +22,33 @@
     </div>
 
     <div class="game-container">
-        <!-- 상단 네비게이션 & 자릿수 난이도 선택 (1자리 ~ 7자리: 백만) -->
+        <!-- 상단 네비게이션 & 자릿수 난이도 선택 + 토글 체크박스 + 문제 직접 만들기 버튼 -->
         <header class="game-header">
             <div class="header-left">
                 <a href="../../index.html" class="btn-home" id="btn-home" aria-label="메인 홈으로 이동">🏠 홈으로</a>
                 <h1 class="game-title">🔢 넘버블록 수&양 덧셈 놀이</h1>
+                <button class="btn-custom-open" id="btn-custom-open">✏️ 문제 직접 만들기</button>
             </div>
             
-            <!-- 자릿수 난이도 선택 버튼 (1자리~7자리 백만까지) -->
-            <div class="digit-selector" id="digit-selector" role="region" aria-label="자릿수 선택">
-                <span class="selector-label">자릿수 선택:</span>
-                <button class="digit-btn active" data-digits="1" id="digit-btn-1">1자리</button>
-                <button class="digit-btn" data-digits="2" id="digit-btn-2">2자리</button>
-                <button class="digit-btn" data-digits="3" id="digit-btn-3">3자리 (백)</button>
-                <button class="digit-btn" data-digits="4" id="digit-btn-4">4자리 (천)</button>
-                <button class="digit-btn" data-digits="5" id="digit-btn-5">5자리 (만)</button>
-                <button class="digit-btn" data-digits="6" id="digit-btn-6">6자리 (십만)</button>
-                <button class="digit-btn" data-digits="7" id="digit-btn-7">7자리 (백만)</button>
+            <div class="header-right-controls">
+                <!-- 💡 자릿수별 정렬 토글 체크박스 -->
+                <label class="toggle-align-label" for="chk-partition-align">
+                    <input type="checkbox" id="chk-partition-align" checked>
+                    <span class="toggle-custom-box"></span>
+                    <span class="toggle-text">☑️ 자릿수별 정렬하기</span>
+                </label>
+
+                <!-- 자릿수 난이도 선택 버튼 (1자리~7자리 백만까지) -->
+                <div class="digit-selector" id="digit-selector" role="region" aria-label="자릿수 선택">
+                    <span class="selector-label">자릿수:</span>
+                    <button class="digit-btn active" data-digits="1" id="digit-btn-1">1자리</button>
+                    <button class="digit-btn" data-digits="2" id="digit-btn-2">2자리</button>
+                    <button class="digit-btn" data-digits="3" id="digit-btn-3">3자리(백)</button>
+                    <button class="digit-btn" data-digits="4" id="digit-btn-4">4자리(천)</button>
+                    <button class="digit-btn" data-digits="5" id="digit-btn-5">5자리(만)</button>
+                    <button class="digit-btn" data-digits="6" id="digit-btn-6">6자리(십만)</button>
+                    <button class="digit-btn" data-digits="7" id="digit-btn-7">7자리(백만)</button>
+                </div>
             </div>
         </header>
 
@@ -48,7 +58,7 @@
         </div>
 
         <!-- 게임 메인 보드 -->
-        <main class="math-board">
+        <main class="math-board partition-mode" id="math-board">
             <!-- 수식 및 블록 시각화 카드 1 -->
             <section class="num-row" id="row-num1">
                 <div class="num-display-badge" id="num1-text">14</div>
@@ -116,6 +126,34 @@
                 <span class="guide-item">⌨️ 키보드 숫자키(0~9) & Enter 키로 정답을 입력하세요!</span>
             </div>
         </footer>
+    </div>
+
+    <!-- ✏️ 덧셈 문제 직접 만들기 팝업 모달 -->
+    <div class="modal-overlay hidden" id="custom-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>✏️ 직접 덧셈 문제 만들기</h2>
+                <button class="btn-modal-close" id="btn-modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-guide">원하는 두 숫자를 적어서 나만의 문제를 만들어보세요!</p>
+                <div class="custom-input-row">
+                    <div class="input-group">
+                        <label for="custom-input-a">첫 번째 숫자 (A)</label>
+                        <input type="number" id="custom-input-a" placeholder="예: 125" min="1" max="4999999">
+                    </div>
+                    <span class="custom-plus">+</span>
+                    <div class="input-group">
+                        <label for="custom-input-b">두 번째 숫자 (B)</label>
+                        <input type="number" id="custom-input-b" placeholder="예: 310" min="1" max="4999999">
+                    </div>
+                </div>
+                <div class="modal-error" id="modal-error-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-create-problem" id="btn-create-problem">문제 완성! 🚀</button>
+            </div>
+        </div>
     </div>
 
     <!-- 불꽃놀이 이펙트 Canvas -->
