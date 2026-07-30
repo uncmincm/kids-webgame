@@ -400,14 +400,29 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isProcessing) return;
         window.kidsAudio.playClickSound();
         
-        // 정답만큼의 합쳐진 수량 블록 시각화 노출
-        renderNumberBlocks(userAnswerBlocksBox, correctAnswer);
-        userAnswerBlocksBox.innerHTML = `
-            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-                <p class="preview-hint" style="color: #ff9f43; font-weight: bold;">💡 힌트: 아래의 블록묶음들을 하나씩 세어 정답을 알아내보세요!</p>
-                ${userAnswerBlocksBox.innerHTML}
-            </div>
-        `;
+        userAnswerBlocksBox.innerHTML = '';
+        
+        // 1. 힌트 설명 문구 생성 및 부착
+        const hintText = document.createElement('p');
+        hintText.className = 'preview-hint';
+        hintText.style.color = '#ff9f43';
+        hintText.style.fontWeight = 'bold';
+        hintText.style.marginBottom = '12px';
+        hintText.style.width = '100%';
+        hintText.style.textAlign = 'center';
+        hintText.textContent = '💡 힌트: 아래의 블록묶음들을 하나씩 세어 정답을 알아내보세요!';
+        userAnswerBlocksBox.appendChild(hintText);
+
+        // 2. 블록들을 안전하게 담을 래퍼 생성 및 부착
+        const blocksWrapper = document.createElement('div');
+        blocksWrapper.style.width = '100%';
+        blocksWrapper.style.display = 'flex';
+        blocksWrapper.style.justifyContent = 'center';
+        blocksWrapper.style.alignItems = 'center';
+        userAnswerBlocksBox.appendChild(blocksWrapper);
+
+        // 3. 래퍼에 정답 블록 세트 안전하게 렌더링
+        renderNumberBlocks(blocksWrapper, correctAnswer);
     });
 
     // 커스텀 모달 열기/닫기
