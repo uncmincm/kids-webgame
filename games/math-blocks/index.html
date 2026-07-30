@@ -36,13 +36,20 @@
             </div>
         </header>
 
+        <!-- 자릿수 칸막이 헤더 (백의 자리 | 십의 자리 | 일의 자리) -->
+        <div class="partition-header">
+            <div class="partition-label col-100">100의 자리 (백)</div>
+            <div class="partition-label col-10">10의 자리 (십)</div>
+            <div class="partition-label col-1">1의 자리 (일 - 5개 묶음)</div>
+        </div>
+
         <!-- 게임 메인 보드 -->
         <main class="math-board">
             <!-- 수식 및 블록 시각화 카드 1 -->
             <section class="num-row" id="row-num1">
                 <div class="num-display-badge" id="num1-text">14</div>
-                <div class="blocks-container" id="num1-blocks-box" aria-label="첫번째 수 블록 시각화">
-                    <!-- 스크립트에서 동적 생성 -->
+                <div class="partition-columns-wrapper" id="num1-blocks-box" aria-label="첫번째 수 블록 시각화">
+                    <!-- 스크립트에서 3개 자릿수 컬럼 칸막이 형태로 동적 생성 -->
                 </div>
             </section>
 
@@ -54,8 +61,8 @@
             <!-- 수식 및 블록 시각화 카드 2 -->
             <section class="num-row" id="row-num2">
                 <div class="num-display-badge" id="num2-text">31</div>
-                <div class="blocks-container" id="num2-blocks-box" aria-label="두번째 수 블록 시각화">
-                    <!-- 스크립트에서 동적 생성 -->
+                <div class="partition-columns-wrapper" id="num2-blocks-box" aria-label="두번째 수 블록 시각화">
+                    <!-- 스크립트에서 3개 자릿수 컬럼 칸막이 형태로 동적 생성 -->
                 </div>
             </section>
 

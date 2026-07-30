@@ -1,7 +1,7 @@
 /**
  * 넘버블록 수와 양 덧셈 게임 코어 로직
- * - 동적 자릿수 지원 (1자리, 2자리, 3자리)
- * - 100-블록, 10-블록, 1-블록 시각적 시뮬레이션
+ * - 자릿수 고정 칸막이 (100의 자리 | 10의 자리 | 1의 자리)
+ * - 1-블록 5개 단위 묶음 (Ten-Frame 2행 그리드)
  * - 마우스 온스크린 패드 + 키보드 동시 지원
  * - 불꽃놀이 파티클 이펙트
  */
@@ -38,17 +38,36 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', resizeCanvas);
 
     // ==========================================
-    // 1. 블록 동적 렌더링 함수
+    // 1. 자릿수 칸막이 & 5개 묶음 블록 동적 렌더링
     // ==========================================
     function renderNumberBlocks(container, number) {
         container.innerHTML = '';
-        if (number <= 0) return;
+        
+        // 3개 고정 자릿수 파티션 컬럼 생성 (100의 자리 | 10의 자리 | 1의 자리)
+        const col100 = document.createElement('div');
+        col100.className = 'digit-column col-100';
+
+        const col10 = document.createElement('div');
+        col10.className = 'digit-column col-10';
+
+        const col1 = document.createElement('div');
+        col1.className = 'digit-column col-1';
+
+        if (number <= 0) {
+            col100.classList.add('empty');
+            col10.classList.add('empty');
+            col1.classList.add('empty');
+            container.appendChild(col100);
+            container.appendChild(col10);
+            container.appendChild(col1);
+            return;
+        }
 
         const hundreds = Math.floor(number / 100);
         const tens = Math.floor((number % 100) / 10);
         const ones = number % 10;
 
-        // 100-블록 묶음
+        // --- 100의 자리 (100-판 블록) ---
         if (hundreds > 0) {
             const group100 = document.createElement('div');
             group100.className = 'block-group group-100';
@@ -56,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const b100 = document.createElement('div');
                 b100.className = 'block-100';
                 
-                // 10x10 격자 채우기
+                // 10x10 격자
                 for (let c = 0; c < 100; c++) {
                     const cell = document.createElement('div');
                     cell.className = 'block-100-grid-cell';
@@ -75,10 +94,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 group100.appendChild(b100);
             }
-            container.appendChild(group100);
+            col100.appendChild(group100);
+        } else {
+            col100.classList.add('empty');
         }
 
-        // 10-블록 묶음
+        // --- 10의 자리 (10-기둥 블록) ---
         if (tens > 0) {
             const group10 = document.createElement('div');
             group10.className = 'block-group group-10';
@@ -97,21 +118,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 group10.appendChild(b10);
             }
-            container.appendChild(group10);
+            col10.appendChild(group10);
+        } else {
+            col10.classList.add('empty');
         }
 
-        // 1-블록 묶음
+        // --- 1의 자리 (1-큐브 블록: 5개 단위 묶음 Ten-Frame 레이아웃) ---
         if (ones > 0) {
-            const group1 = document.createElement('div');
-            group1.className = 'block-group group-1';
-            for (let i = 0; i < ones; i++) {
+            const frameContainer = document.createElement('div');
+            frameContainer.className = 'ones-ten-frame-container';
+
+            // 5개씩 첫번째 행과 두번째 행으로 묶어서 표현
+            const firstRowCount = Math.min(ones, 5);
+            const secondRowCount = ones > 5 ? ones - 5 : 0;
+
+            // 첫 번째 5개 줄
+            const row1 = document.createElement('div');
+            row1.className = firstRowCount === 5 ? 'ones-row full-five' : 'ones-row';
+            for (let i = 0; i < firstRowCount; i++) {
                 const b1 = document.createElement('div');
                 b1.className = 'block-1';
                 b1.innerHTML = '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
-                group1.appendChild(b1);
+                row1.appendChild(b1);
             }
-            container.appendChild(group1);
+            frameContainer.appendChild(row1);
+
+            // 두 번째 줄 (6~9개일 때)
+            if (secondRowCount > 0) {
+                const row2 = document.createElement('div');
+                row2.className = 'ones-row';
+                for (let i = 0; i < secondRowCount; i++) {
+                    const b1 = document.createElement('div');
+                    b1.className = 'block-1';
+                    b1.innerHTML = '<div class="block-eyes"><div class="eye"></div><div class="eye"></div></div>';
+                    row2.appendChild(b1);
+                }
+                frameContainer.appendChild(row2);
+            }
+
+            col1.appendChild(frameContainer);
+        } else {
+            col1.classList.add('empty');
         }
+
+        // 파티션 컬럼 조립
+        container.appendChild(col100);
+        container.appendChild(col10);
+        container.appendChild(col1);
     }
 
     // ==========================================
@@ -129,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
             num1 = Math.floor(Math.random() * 9) + 1;
             num2 = Math.floor(Math.random() * 9) + 1;
         } else if (currentDigits === 2) {
-            // 2자리 수 (10 ~ 49 위주로 유아 난이도 조절)
+            // 2자리 수 (10 ~ 49 위주)
             num1 = Math.floor(Math.random() * 40) + 10;
             num2 = Math.floor(Math.random() * 40) + 10;
         } else {
