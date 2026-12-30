@@ -49,8 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const DIGIT_SPECS = [
         { key: 'milli', value: 1000000, label: '100만의 자리', class: 'col-1000000' },
         { key: 'h_th',  value: 100000,  label: '10만의 자리',  class: 'col-100000' },
-        { key: 't_th',  value: 10000,   label: '만(10K)의 자리', class: 'col-10000' },
-        { key: 'th',    value: 1000,    label: '천(1K)의 자리', class: 'col-1000' },
+        { key: 't_th',  value: 10000,   label: '만의 자리', class: 'col-10000' },
+        { key: 'th',    value: 1000,    label: '천의 자리', class: 'col-1000' },
         { key: 'hundreds', value: 100,  label: '100의 자리',   class: 'col-100' },
         { key: 'tens',     value: 10,   label: '10의 자리',    class: 'col-10' },
         { key: 'ones',     value: 1,    label: '1의 자리',     class: 'col-1' }
@@ -96,11 +96,56 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 1. 5개 단위 묶음 Helper & 블록 렌더링
     // ==========================================
-    function create5GroupedBlocks(count, blockFactoryFunc) {
+    function create5GroupedBlocks(count, blockFactoryFunc, unitValue) {
         const frameContainer = document.createElement('div');
         frameContainer.className = 'ten-frame-wrapper';
 
         if (count <= 0) return frameContainer;
+
+        // 정사각형 블록(100, 1000)은 4개(2×2), 5개(위 가운데 1개 + 아래 2×2) 형태로 배치
+        const isSquareUnit = (unitValue === 100 || unitValue === 1000);
+        if (isSquareUnit && count >= 4) {
+            frameContainer.classList.add('square-group-wrapper');
+
+            if (count === 4) {
+                const baseGrid = document.createElement('div');
+                baseGrid.className = 'square-five-base';
+                for (let i = 0; i < 4; i++) {
+                    baseGrid.appendChild(blockFactoryFunc());
+                }
+                frameContainer.appendChild(baseGrid);
+                return frameContainer;
+            }
+
+            // count >= 5: 위 가운데 1개 + 아래 2×2 (총 5개 묶음)
+            const fiveCluster = document.createElement('div');
+            fiveCluster.className = 'square-five-cluster full-five';
+
+            const topRow = document.createElement('div');
+            topRow.className = 'square-five-top';
+            topRow.appendChild(blockFactoryFunc());
+
+            const baseGrid = document.createElement('div');
+            baseGrid.className = 'square-five-base';
+            for (let i = 0; i < 4; i++) {
+                baseGrid.appendChild(blockFactoryFunc());
+            }
+
+            fiveCluster.appendChild(topRow);
+            fiveCluster.appendChild(baseGrid);
+            frameContainer.appendChild(fiveCluster);
+
+            const restCount = count - 5;
+            if (restCount > 0) {
+                const restEl = document.createElement('div');
+                restEl.className = restCount === 4 ? 'square-five-base' : 'block-row';
+                for (let i = 0; i < restCount; i++) {
+                    restEl.appendChild(blockFactoryFunc());
+                }
+                frameContainer.appendChild(restEl);
+            }
+            return frameContainer;
+        }
 
         const firstRowCount = Math.min(count, 5);
         const secondRowCount = count > 5 ? count - 5 : 0;
@@ -163,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (let l = 0; l < 10; l++) {
                 const layer = document.createElement('div');
                 layer.className = `cube-layer layer-${l}`;
-                layer.style.transform = `translate(${l * 2.2}px, ${-l * 2.2}px)`;
+                layer.style.transform = `translate(calc(${l} * var(--cube-step, 2.2px)), calc(${-l} * var(--cube-step, 2.2px)))`;
 
                 if (l === 9) {
                     layer.classList.add('front-layer');
@@ -174,15 +219,29 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             block.appendChild(layersContainer);
         } else if (unitValue === 10000) {
-            // 10,000-블록
+            // 10,000-블록: 5,000 묶음(2×2 + 가운데 1개 겹침) 2개가 나란히 붙어있는 형태
             block.className += ' block-10000-bar';
             const barContainer = document.createElement('div');
-            barContainer.className = 'mini-1000-bar';
+            barContainer.className = 'mini-10000-pair';
 
-            for (let k = 0; k < 10; k++) {
-                const mini1000 = document.createElement('div');
-                mini1000.className = 'mini-1000-cube';
-                barContainer.appendChild(mini1000);
+            for (let g = 0; g < 2; g++) {
+                const cluster = document.createElement('div');
+                cluster.className = 'mini-5000-cluster';
+
+                const baseGrid = document.createElement('div');
+                baseGrid.className = 'mini-5000-base';
+                for (let k = 0; k < 4; k++) {
+                    const mini1000 = document.createElement('div');
+                    mini1000.className = 'mini-1000-cube';
+                    baseGrid.appendChild(mini1000);
+                }
+
+                const topCube = document.createElement('div');
+                topCube.className = 'mini-1000-cube mini-5000-top';
+
+                cluster.appendChild(baseGrid);
+                cluster.appendChild(topCube);
+                barContainer.appendChild(cluster);
             }
             block.appendChild(barContainer);
             block.innerHTML += `
@@ -220,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 rem %= spec.value;
 
                 if (count > 0) {
-                    const groupedBlocks = create5GroupedBlocks(count, () => createSingleBlockElement(spec.value));
+                    const groupedBlocks = create5GroupedBlocks(count, () => createSingleBlockElement(spec.value), spec.value);
                     colEl.appendChild(groupedBlocks);
                 } else {
                     colEl.classList.add('empty');
@@ -238,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 rem %= spec.value;
 
                 if (count > 0) {
-                    const groupedBlocks = create5GroupedBlocks(count, () => createSingleBlockElement(spec.value));
+                    const groupedBlocks = create5GroupedBlocks(count, () => createSingleBlockElement(spec.value), spec.value);
                     unpartitionedWrapper.appendChild(groupedBlocks);
                 }
             });

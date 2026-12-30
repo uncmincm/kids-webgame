@@ -207,15 +207,14 @@ body {
     transform: translateY(-2px);
 }
 
-/* 자릿수 고정 칸막이 헤더 라벨 */
+/* 자릿수 고정 칸막이 헤더 라벨 (math-board 내부 행과 좌우 폭/패딩 정확 일치) */
 .partition-header {
     display: flex;
-    margin-left: 140px;
-    width: calc(100% - 140px);
-    margin-bottom: 0.3rem;
-    padding: 0 0.3rem;
-    overflow: hidden;
-    transform-origin: top left;
+    margin-left: calc(1.2rem + 4px + 1rem + 2px + 140px + 1rem);
+    margin-right: calc(1.2rem + 4px + 1rem + 2px);
+    width: auto;
+    margin-bottom: 0.35rem;
+    padding: 0;
     transition: all 0.3s ease;
 }
 
@@ -224,17 +223,20 @@ body {
 }
 
 .partition-label {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     font-family: var(--font-heading);
-    font-size: 1.05rem;
+    font-size: clamp(0.8rem, 1.15vw, 1.05rem);
     font-weight: bold;
     text-align: center;
-    padding: 0.3rem;
+    padding: 0.3rem 0.2rem;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.7);
-    margin: 0 2px;
+    background: rgba(255, 255, 255, 0.78);
+    margin: 0 4px;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .partition-label.col-1000000 { color: #8c7ae6; border-top: 3.5px solid #8c7ae6; }
@@ -261,13 +263,125 @@ body {
     transition: transform 0.3s ease, zoom 0.3s ease;
 }
 
-.digits-scale-1 { zoom: 1.0; }
-.digits-scale-2 { zoom: 0.95; }
-.digits-scale-3 { zoom: 0.88; }
-.digits-scale-4 { zoom: 0.78; }
-.digits-scale-5 { zoom: 0.68; }
-.digits-scale-6 { zoom: 0.58; }
-.digits-scale-7 { zoom: 0.50; }
+/* 자릿수별 상대 블록 비율 변수 (zoom으로 UI/글씨를 줄이지 않고 블록만 비율 조정) */
+.digits-scale-1 {
+    --b1-size: 32px;
+    --b10-w: 24px;
+    --b10-h: 190px;
+    --b100-size: 190px;
+    --b1000-size: 190px;
+    --b1000-layer: 156px;
+    --cube-step: 2.2px;
+    --b10000-w: 180px;
+    --b10000-h: 130px;
+    --b100000-size: 140px;
+    --b1000000-size: 150px;
+    --block-gap: 6px;
+    --block-label-size: 0.85rem;
+    --col-min-h: 130px;
+}
+
+.digits-scale-2 {
+    --b1-size: 22px;
+    --b10-w: 22px;
+    --b10-h: 165px;
+    --b100-size: 165px;
+    --b1000-size: 165px;
+    --b1000-layer: 136px;
+    --cube-step: 2px;
+    --b10000-w: 160px;
+    --b10000-h: 118px;
+    --b100000-size: 126px;
+    --b1000000-size: 134px;
+    --block-gap: 5px;
+    --block-label-size: 0.78rem;
+    --col-min-h: 190px;
+}
+
+.digits-scale-3 {
+    --b1-size: 18px;
+    --b10-w: 18px;
+    --b10-h: 88px;
+    --b100-size: 88px;
+    --b1000-size: 92px;
+    --b1000-layer: 74px;
+    --cube-step: 1.4px;
+    --b10000-w: 120px;
+    --b10000-h: 88px;
+    --b100000-size: 94px;
+    --b1000000-size: 102px;
+    --block-gap: 6px;
+    --block-label-size: 0.72rem;
+    --col-min-h: 190px;
+}
+
+.digits-scale-4 {
+    --b1-size: 16px;
+    --b10-w: 16px;
+    --b10-h: 74px;
+    --b100-size: 74px;
+    --b1000-size: 76px;
+    --b1000-layer: 60px;
+    --cube-step: 1.15px;
+    --b10000-w: 98px;
+    --b10000-h: 72px;
+    --b100000-size: 78px;
+    --b1000000-size: 84px;
+    --block-gap: 5px;
+    --block-label-size: 0.65rem;
+    --col-min-h: 165px;
+}
+
+.digits-scale-5 {
+    --b1-size: 14px;
+    --b10-w: 14px;
+    --b10-h: 58px;
+    --b100-size: 58px;
+    --b1000-size: 62px;
+    --b1000-layer: 50px;
+    --cube-step: 0.95px;
+    --b10000-w: 112px;
+    --b10000-h: 64px;
+    --b100000-size: 68px;
+    --b1000000-size: 74px;
+    --block-gap: 4px;
+    --block-label-size: 0.58rem;
+    --col-min-h: 145px;
+}
+
+.digits-scale-6 {
+    --b1-size: 13px;
+    --b10-w: 13px;
+    --b10-h: 48px;
+    --b100-size: 48px;
+    --b1000-size: 54px;
+    --b1000-layer: 44px;
+    --cube-step: 0.85px;
+    --b10000-w: 66px;
+    --b10000-h: 48px;
+    --b100000-size: 54px;
+    --b1000000-size: 58px;
+    --block-gap: 3px;
+    --block-label-size: 0.52rem;
+    --col-min-h: 120px;
+}
+
+.digits-scale-7 {
+    --b1-size: 12px;
+    --b10-w: 12px;
+    --b10-h: 40px;
+    --b100-size: 40px;
+    --b1000-size: 46px;
+    --b1000-layer: 38px;
+    --cube-step: 0.75px;
+    --b10000-w: 54px;
+    --b10000-h: 40px;
+    --b100000-size: 46px;
+    --b1000000-size: 50px;
+    --block-gap: 3px;
+    --block-label-size: 0.48rem;
+    --col-min-h: 110px;
+}
 
 /* 수식 행 */
 .num-row {
@@ -284,12 +398,14 @@ body {
 
 .num-display-badge {
     font-family: var(--font-heading);
-    font-size: 2.2rem;
+    font-size: clamp(1.25rem, 2vw, 2.2rem);
     background: #ff9f43;
     color: #ffffff;
-    min-width: 120px;
+    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
     height: 70px;
-    padding: 0 0.8rem;
+    padding: 0 0.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -297,14 +413,15 @@ body {
     box-shadow: 0 6px 0 #ee5253;
     text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
     flex-shrink: 0;
-    word-break: break-all;
+    white-space: nowrap;
 }
 
 .partition-columns-wrapper {
     display: flex;
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     width: 100%;
-    min-height: 260px;
+    min-height: var(--col-min-h, 165px);
     align-items: center;
     overflow: hidden;
 }
@@ -315,17 +432,19 @@ body {
 }
 
 .math-board.partition-mode .digit-column {
-    flex: 1;
-    min-height: 250px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: var(--col-min-h, 165px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.2rem;
-    margin: 0 2px;
+    padding: 0.4rem 0.35rem;
+    margin: 0 4px;
     border-right: 2px dashed rgba(0, 0, 0, 0.12);
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.45);
     position: relative;
+    overflow: hidden;
 }
 .math-board.partition-mode .digit-column:last-child { border-right: none; }
 .math-board.partition-mode .digit-column.empty::after {
@@ -380,31 +499,96 @@ body {
 .ten-frame-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--block-gap, 6px);
     align-items: center;
+    max-width: 100%;
 }
 
 .block-row {
     display: flex;
-    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--block-gap, 6px);
     background: rgba(0, 0, 0, 0.03);
     padding: 4px 6px;
     border-radius: 10px;
     position: relative;
     align-items: center;
+    max-width: 100%;
 }
 
-.block-row.full-five { border: 2px dashed rgba(0, 0, 0, 0.15); }
+.block-row.full-five {
+    border: 2px dashed rgba(0, 0, 0, 0.15);
+    padding-right: 18px;
+}
 .block-row.full-five::after {
     content: '5';
     position: absolute;
-    right: -16px;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    color: #576574;
+    font-weight: bold;
+}
+
+/* 정사각형 블록(100, 1000) 전용 4개(2×2) / 5개(2×2 위 가운데 1개 겹치기) 배치 */
+.square-group-wrapper {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.square-five-cluster {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.03);
+    padding: 8px 22px 8px 8px;
+    border-radius: 14px;
+    border: 2px dashed rgba(0, 0, 0, 0.15);
+}
+
+.square-five-cluster.full-five::after {
+    content: '5';
+    position: absolute;
+    right: 6px;
     top: 50%;
     transform: translateY(-50%);
     font-family: var(--font-heading);
     font-size: 0.9rem;
     color: #576574;
     font-weight: bold;
+}
+
+.square-five-base {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: calc(var(--block-gap, 6px) + 2px);
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.square-five-top {
+    position: absolute;
+    top: 50%;
+    left: calc(50% - 7px); /* 우측 '5' 표시 여백 보정 */
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+}
+
+.square-five-top .block-base {
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32), 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
 /* 기본 블록 공통 */
@@ -419,34 +603,36 @@ body {
     border-radius: 8px;
     box-shadow: 0 3px 0 rgba(0,0,0,0.15);
     animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    flex-shrink: 0;
 }
 
 .block-num-label {
     position: absolute;
-    bottom: 3px;
-    right: 4px;
-    font-size: 0.8rem;
+    bottom: 2px;
+    right: 3px;
+    font-size: var(--block-label-size, 0.78rem);
     font-weight: bold;
     color: #ffffff;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.85);
     font-family: var(--font-heading);
     z-index: 15;
     pointer-events: none;
     white-space: nowrap;
+    line-height: 1;
 }
 
-/* 수학적 1:10:100 정확 비례 크기 */
+/* 수학적 자릿수 상대 비례 크기 */
 .block-1 {
-    width: 24px;
-    height: 24px;
+    width: var(--b1-size, 24px);
+    height: var(--b1-size, 24px);
     background: var(--block-1-bg);
     border: 2px solid var(--block-1-border);
     border-radius: 6px;
 }
 
 .block-10 {
-    width: 24px;
-    height: 240px; /* 10배 높이 */
+    width: var(--b10-w, 24px);
+    height: var(--b10-h, 165px);
     background: var(--block-10-bg);
     border: 2px solid var(--block-10-border);
     border-radius: 6px;
@@ -454,27 +640,29 @@ body {
     flex-direction: column;
     justify-content: space-between;
     padding: 2px;
+    gap: 1px;
 }
 
 .block-10-segment {
-    height: 20px;
+    flex: 1;
+    min-height: 0;
     background: rgba(255, 255, 255, 0.35);
     border-radius: 2px;
     border-bottom: 1px dashed rgba(0,0,0,0.1);
 }
 
 .block-100 {
-    width: 240px;
-    height: 240px;
+    width: var(--b100-size, 92px);
+    height: var(--b100-size, 92px);
     background: var(--block-100-bg) !important;
     border: 3px solid var(--block-100-border);
-    border-radius: 12px;
+    border-radius: 10px;
     display: grid;
     grid-template-columns: repeat(10, 1fr);
     grid-template-rows: repeat(10, 1fr);
     gap: 1px;
-    padding: 3px;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+    padding: 2px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.12);
 }
 
 .block-100-grid-cell {
@@ -483,12 +671,12 @@ body {
 }
 
 .cube-3d-1000 {
-    width: 260px;
-    height: 260px;
+    width: var(--b1000-size, 98px);
+    height: var(--b1000-size, 98px);
     background: transparent;
     box-shadow: none;
     position: relative;
-    margin: 3px;
+    margin: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -496,76 +684,105 @@ body {
 
 .cube-layers-stack {
     position: relative;
-    width: 210px;
-    height: 210px;
+    width: var(--b1000-layer, 80px);
+    height: var(--b1000-layer, 80px);
 }
 
 .cube-layer {
     position: absolute;
     top: 0;
     left: 0;
-    width: 210px;
-    height: 210px;
+    width: var(--b1000-layer, 80px);
+    height: var(--b1000-layer, 80px);
     background: #48dbfb !important;
     border: 2px solid #ff4757 !important;
-    border-radius: 10px;
-    box-shadow: 1px 1px 4px rgba(255, 71, 87, 0.5);
+    border-radius: 8px;
+    box-shadow: 1px 1px 3px rgba(255, 71, 87, 0.4);
     transition: transform 0.2s;
 }
 
 .cube-layer.front-layer {
     background: #48dbfb !important;
-    border: 3px solid #ff4757 !important;
-    box-shadow: 0 6px 15px rgba(255, 71, 87, 0.6);
+    border: 2.5px solid #ff4757 !important;
+    box-shadow: 0 4px 10px rgba(255, 71, 87, 0.5);
     z-index: 10;
 }
 
 .block-10000-bar {
-    width: 280px;
-    height: 200px;
+    width: var(--b10000-w, 120px);
+    height: var(--b10000-h, 88px);
     background: rgba(255, 255, 255, 0.7);
     border: 3px solid #00d2d3;
-    border-radius: 16px;
-    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-    padding: 6px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 4px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
 }
 
-.mini-1000-bar {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(2, 1fr);
+.mini-10000-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 5px;
     width: 100%;
-    height: 150px;
+    height: 100%;
+}
+
+.mini-5000-cluster {
+    position: relative;
+    flex: 1 1 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mini-5000-base {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 2px;
+    width: 100%;
+    height: 100%;
 }
 
 .mini-1000-cube {
     background: #48dbfb !important;
-    border: 2.5px solid #ff4757 !important;
-    border-radius: 6px;
-    box-shadow: inset -1px -1px 0 rgba(0,0,0,0.15), 0 3px 6px rgba(255, 71, 87, 0.3);
+    border: 1.5px solid #ff4757 !important;
+    border-radius: 3px;
+    box-shadow: inset -1px -1px 0 rgba(0,0,0,0.15), 0 1px 2px rgba(255, 71, 87, 0.25);
+}
+
+.mini-5000-top {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48%;
+    height: 48%;
+    z-index: 3;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.9);
 }
 
 .block-100000-stack {
-    width: 220px;
-    height: 220px;
+    width: var(--b100000-size, 94px);
+    height: var(--b100000-size, 94px);
     background: var(--block-100000-bg);
-    border: 4px solid var(--block-100000-border);
-    border-radius: 16px;
-    box-shadow: inset -6px -6px 0 rgba(0,0,0,0.2), 0 6px 0 rgba(0,0,0,0.15);
+    border: 3.5px solid var(--block-100000-border);
+    border-radius: 14px;
+    box-shadow: inset -5px -5px 0 rgba(0,0,0,0.2), 0 5px 0 rgba(0,0,0,0.15);
 }
 
 .block-1000000-stack {
-    width: 240px;
-    height: 240px;
+    width: var(--b1000000-size, 102px);
+    height: var(--b1000000-size, 102px);
     background: var(--block-1000000-bg);
-    border: 4px solid var(--block-1000000-border);
-    border-radius: 18px;
-    box-shadow: inset -7px -7px 0 rgba(0,0,0,0.25), 0 7px 0 rgba(0,0,0,0.15);
+    border: 3.5px solid var(--block-1000000-border);
+    border-radius: 16px;
+    box-shadow: inset -6px -6px 0 rgba(0,0,0,0.25), 0 6px 0 rgba(0,0,0,0.15);
 }
 
 /* 정답 섹션 & 입력 디스플레이 */
@@ -918,11 +1135,11 @@ body {
 
 /* 모바일 및 고자릿수 반응형 대응 */
 @media (max-width: 800px) {
-    .partition-header { margin-left: 0; width: 100%; font-size: 0.85rem; }
+    .partition-header { margin-left: 0; margin-right: 0; width: 100%; font-size: 0.8rem; }
     .num-row { flex-direction: column; align-items: stretch; }
-    .num-display-badge { width: 100%; height: 50px; font-size: 1.8rem; }
+    .num-display-badge { width: 100%; min-width: 0; max-width: none; height: 50px; font-size: 1.8rem; }
     .partition-columns-wrapper { flex-direction: row; overflow: hidden; }
-    .digit-column { min-height: 160px; padding: 0.2rem; }
+    .math-board.partition-mode .digit-column { min-height: 120px; padding: 0.25rem; margin: 0 2px; }
     .answer-box-display { min-width: 120px; height: 60px; font-size: 2.1rem; }
     .btn-submit { font-size: 1.2rem; padding: 0.6rem 1.1rem; }
 }
