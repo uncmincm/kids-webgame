@@ -1,0 +1,12 @@
+# Generated portal bundle (created by scripts/build_pages.sh)
+/dist/
+
+# Dependencies
+node_modules/
+
+# OS metadata
+.DS_Store
+
+# Logs & temp
+*.log
+.vite-temp/

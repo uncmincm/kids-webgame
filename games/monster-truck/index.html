@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>몬스터 트럭 부릉부릉!</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .arcade-home-btn {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 120;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #2d3436;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      border: 2px solid #ffe082;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .arcade-home-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px) scale(1.03);
+    }
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="arcade-home-btn" aria-label="다른 게임 고르기">🏠 다른 게임</a>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="몬스터 트럭 게임 화면"></canvas>
+
+    <!-- 플레이 중 상단 HUD -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="stat-pill stat-crush" title="부순 장애물">
+          <span class="stat-icon">💥</span>
+          <span id="hud-crushed">0</span>
+        </div>
+        <div class="stat-pill stat-star" title="모은 별">
+          <span class="stat-icon">⭐</span>
+          <span id="hud-stars">0</span>
+        </div>
+        <div class="stat-pill stat-score" title="점수">
+          <span class="stat-icon">🏆</span>
+          <span id="hud-score">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="timer-box" class="timer-box">
+          <div class="timer-top">
+            <span class="timer-icon">⏱️</span>
+            <span id="hud-timer">02:00</span>
+          </div>
+          <div class="timer-bar-bg">
+            <div id="hud-timer-bar" class="timer-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="speed-meter" title="속도">
+          <span class="speed-emoji">🐢</span>
+          <div class="speed-track">
+            <div id="hud-speed-bar" class="speed-fill"></div>
+          </div>
+          <span class="speed-emoji">🐆</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="소리 켜기 또는 끄기">🔊</button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="일시정지">⏸️</button>
+      </div>
+    </header>
+
+    <!-- 플레이 중 하단 미니 조작 힌트 -->
+    <div id="mini-controls-hint" class="mini-hint hidden">
+      <span><kbd>←</kbd><kbd>→</kbd> 방향</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> 속도</span>
+      <span><kbd>SPACE</kbd> 점프!</span>
+    </div>
+
+    <!-- 시작 화면 오버레이 -->
+    <section id="title-screen" class="overlay">
+      <div class="panel title-panel">
+        <div class="title-badge">6살 친구들을 위한 신나는 드라이브</div>
+        <h1 class="game-title">
+          <span class="title-pop">몬스터 트럭</span>
+          <span class="title-sub">부릉부릉!</span>
+        </h1>
+
+        <div class="section-block">
+          <div class="section-label">1. 어떤 트럭을 탈까요?</div>
+          <div id="truck-selector" class="card-row">
+            <button type="button" class="truck-card selected" data-truck="flame">
+              <div class="truck-preview preview-flame" aria-hidden="true">
+                <div class="mini-body"><span class="mini-badge">🔥</span></div>
+                <div class="mini-wheels"><span></span><span></span></div>
+              </div>
+              <span class="card-name">빨간 불꽃</span>
+            </button>
+            <button type="button" class="truck-card" data-truck="shark">
+              <div class="truck-preview preview-shark" aria-hidden="true">
+                <div class="mini-body"><span class="mini-badge">🦈</span></div>
+                <div class="mini-wheels"><span></span><span></span></div>
+              </div>
+              <span class="card-name">파란 상어</span>
+            </button>
+            <button type="button" class="truck-card" data-truck="dino">
+              <div class="truck-preview preview-dino" aria-hidden="true">
+                <div class="mini-body"><span class="mini-badge">🦖</span></div>
+                <div class="mini-wheels"><span></span><span></span></div>
+              </div>
+              <span class="card-name">노란 공룡</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label">2. 몇 분 동안 달릴까요?</div>
+          <div id="time-selector" class="time-row">
+            <button type="button" class="time-btn" data-seconds="60">1분</button>
+            <button type="button" class="time-btn selected" data-seconds="120">2분</button>
+            <button type="button" class="time-btn" data-seconds="180">3분</button>
+            <button type="button" class="time-btn" data-seconds="300">5분</button>
+          </div>
+        </div>
+
+        <button id="btn-start" type="button" class="big-btn start-btn">
+          출발! 🏁
+        </button>
+
+        <div class="controls-legend">
+          <div class="legend-item">
+            <span class="key-group"><kbd>←</kbd><kbd>→</kbd></span>
+            <span>옆으로 이동</span>
+          </div>
+          <div class="legend-item">
+            <span class="key-group"><kbd>↑</kbd><kbd>↓</kbd></span>
+            <span>빠르게 / 천천히</span>
+          </div>
+          <div class="legend-item">
+            <span class="key-group"><kbd class="space-key">SPACE</kbd></span>
+            <span>점프!</span>
+          </div>
+        </div>
+
+        <div class="rule-chips">
+          <span class="rule-chip chip-crush">📦 작은 건 밟아서 콰직!</span>
+          <span class="rule-chip chip-jump">🪨 큰 건 점프 또는 피하기!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 카운트다운 오버레이 -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">
+      <div id="countdown-text" class="countdown-text">3</div>
+    </div>
+
+    <!-- 일시정지 오버레이 -->
+    <section id="pause-screen" class="overlay hidden">
+      <div class="panel small-panel">
+        <h2 class="panel-title">잠깐 쉬는 시간! 🧃</h2>
+        <p id="pause-reason" class="panel-sub">준비되면 다시 달려볼까요?</p>
+        <div class="btn-stack">
+          <button id="btn-resume" type="button" class="big-btn start-btn">계속 달리기! ▶️</button>
+          <button id="btn-pause-home" type="button" class="big-btn secondary-btn">처음으로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 / 칭찬 화면 -->
+    <section id="result-screen" class="overlay hidden">
+      <div class="panel result-panel">
+        <div id="result-stars" class="result-stars" aria-label="별 등급">⭐⭐⭐</div>
+        <h2 class="result-title">우와! 멋지게 완주했어요! 🎉</h2>
+        <p id="result-praise" class="panel-sub">정말 멋진 몬스터 트럭 운전사예요!</p>
+
+        <div class="result-grid">
+          <div class="result-card">
+            <span class="result-emoji">💥</span>
+            <span class="result-label">쾅쾅 부순 장애물</span>
+            <strong id="res-crushed" class="result-value">0</strong>
+          </div>
+          <div class="result-card">
+            <span class="result-emoji">🦘</span>
+            <span class="result-label">붕붕 점프 성공</span>
+            <strong id="res-jumps" class="result-value">0</strong>
+          </div>
+          <div class="result-card">
+            <span class="result-emoji">⭐</span>
+            <span class="result-label">반짝반짝 별</span>
+            <strong id="res-stars" class="result-value">0</strong>
+          </div>
+          <div class="result-card">
+            <span class="result-emoji">🏆</span>
+            <span class="result-label">총 점수</span>
+            <strong id="res-score" class="result-value">0</strong>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-retry" type="button" class="big-btn start-btn">한 번 더 하기! 🔁</button>
+          <button id="btn-home" type="button" class="big-btn secondary-btn">처음으로</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

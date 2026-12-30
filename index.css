@@ -183,6 +183,16 @@ body {
     border-color: #81c784;
 }
 
+.card-bulldozer {
+    background: linear-gradient(180deg, #ffffff 0%, #fff3e0 100%);
+    border-color: #ffb74d;
+}
+
+.card-monster-truck {
+    background: linear-gradient(180deg, #ffffff 0%, #ffebee 100%);
+    border-color: #e57373;
+}
+
 .card-badge {
     position: absolute;
     top: 15px;
@@ -217,6 +227,23 @@ body {
 
 .cannon-icon-bg {
     background: rgba(129, 199, 132, 0.25);
+}
+
+.bulldozer-icon-bg {
+    background: rgba(255, 183, 77, 0.25);
+}
+
+.monster-icon-bg {
+    background: rgba(229, 115, 115, 0.22);
+}
+
+.vehicle-preview-icon {
+    font-size: 3.4rem;
+    animation: bounce 2.4s infinite ease-in-out;
+}
+
+.vehicle-deco-icon {
+    font-size: 2.3rem;
 }
 
 .multi-preview-box {
@@ -344,9 +371,21 @@ body {
     box-shadow: 0 5px 0 #388e3c;
 }
 
+.btn-bulldozer {
+    background: #f59e0b;
+    box-shadow: 0 5px 0 #d97706;
+}
+
+.btn-monster {
+    background: #ef5350;
+    box-shadow: 0 5px 0 #c62828;
+}
+
 .game-card:hover .card-btn { background: #1dd1a1; }
 .game-card:hover .btn-multi { background: #a29bfe; }
 .game-card:hover .btn-cannon { background: #66bb6a; }
+.game-card:hover .btn-bulldozer { background: #fbbf24; }
+.game-card:hover .btn-monster { background: #ef6c69; }
 
 /* 푸터 */
 .main-footer {
